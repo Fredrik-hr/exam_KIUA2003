@@ -49,6 +49,17 @@ class DraftItem:
     closed: bool | None = None
     in_scope: bool | None = None
     name_flags: list[str] = field(default_factory=list)
+    leave_out: bool = False     # review-form state only; such rows never reach the agenda
+
+
+@dataclass
+class DraftFile:
+    """A case-paper PDF uploaded separately from the agenda, and the items it belongs to."""
+    token: str                  # file name under data/raw/uploads/
+    title: str
+    cases: list[str] = field(default_factory=list)   # case numbers it is attached to
+    all_items: bool = False
+    name_flags: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -60,6 +71,7 @@ class Draft:
     written_standard: str = "nb"
     public_url: str = ""
     items: list[DraftItem] = field(default_factory=list)
+    files: list[DraftFile] = field(default_factory=list)   # separate upload position only
 
 
 # --- reading ----------------------------------------------------------------------------
@@ -189,16 +201,71 @@ def parse(pages: list[list[str]]) -> Draft:
     return draft
 
 
+def _name_flags(text: str, rules: NameRules) -> list[str]:
+    flags = detect(text)
+    words = [w.strip(",;:()«»\"") for w in text.split()]
+    # Two capitalised non-place words in a row after the first word ("... fra Kari Hansen").
+    if rules.is_name(text, None) or rules._has_name_run(words[1:]):
+        flags.append("pii:name")
+    return flags
+
+
 def flag_names(draft: Draft) -> None:
-    """Flag titles that look like they hold a person's name or contact details."""
+    """Flag item titles and attachment titles (file names) that look like they hold a
+    person's name or contact details."""
     rules = NameRules(paths.config("privacy")["name_rules"])
     for it in draft.items:
-        flags = detect(it.title)
-        words = [w.strip(",;:()«»\"") for w in it.title.split()]
-        # Two capitalised non-place words in a row after the first word ("... fra Kari Hansen").
-        if rules.is_name(it.title, None) or rules._has_name_run(words[1:]):
-            flags.append("pii:name")
-        it.name_flags = flags
+        it.name_flags = _name_flags(it.title, rules)
+    for f in draft.files:
+        f.name_flags = _name_flags(f.title, rules)
+
+
+# --- case papers uploaded separately ------------------------------------------------------
+
+SUGGEST_PAGES = 3
+
+
+def _case_patterns(case_no: str) -> tuple[re.Pattern, re.Pattern] | None:
+    """(in text: "93/26", in a file name: "93/26", "93-26", "93_26", "PS_93_26")."""
+    m = re.search(r"(\d+)\s*/\s*(\d+)", case_no)
+    if not m:
+        return None
+    n, y = m.groups()
+    return (re.compile(rf"(?<![\d/]){n}\s*/\s*{y}(?!\d)"),
+            re.compile(rf"(?<![\d]){n}[\s/_\-]+{y}(?!\d)"))
+
+
+def file_title(token: str) -> str:
+    """Default attachment title: the uploaded file name without the hash prefix and suffix."""
+    stem = Path(token).stem
+    stem = re.sub(r"^[0-9a-f]{12}_", "", stem)
+    return _clean(stem.replace("_", " ")) or stem
+
+
+def suggest_items(pdf: Path, case_nos: list[str]) -> list[str]:
+    """Case numbers this PDF seems to belong to, by code: the number in the file name, else
+    in the text of the first pages. Only a suggestion; the organiser confirms per file."""
+    name = file_title(Path(pdf).name)
+    pats = {c: p for c in case_nos if (p := _case_patterns(c))}
+    hits = [c for c, (_, in_name) in pats.items() if in_name.search(name)]
+    if hits:
+        return hits
+    try:
+        text = "\n".join(x for page in extract_pages(pdf, SUGGEST_PAGES) for x in page)
+    except AgendaImportError:
+        return []
+    return [c for c, (in_text, _) in pats.items() if in_text.search(text)]
+
+
+def per_item_attachments(draft: Draft) -> dict[str, list[dict]]:
+    """{case_no: [attachment, ...]} from the files the organiser assigned."""
+    out: dict[str, list[dict]] = {it.case_no: [] for it in draft.items}
+    for f in draft.files:
+        att = attachment_for_file(paths.UPLOADS / f.token, f.title)
+        for it in draft.items:
+            if f.all_items or it.case_no in f.cases:
+                out[it.case_no].append(dict(att))
+    return out
 
 
 def convert(path: Path) -> Draft:
@@ -215,21 +282,32 @@ def attachment_for(draft: Draft, pdf: Path | None) -> dict | None:
     root when possible, so fetch.resolve_local finds it)."""
     if pdf is None:
         return None
-    try:
-        rel = Path(pdf).resolve().relative_to(paths.ROOT.resolve()).as_posix()
-    except ValueError:
-        rel = Path(pdf).resolve().as_posix()
     when = draft.date
     try:
         when = dt.date.fromisoformat(draft.date).strftime("%d.%m.%Y")
     except ValueError:
         pass
     return {"title": f"Møteinnkalling {draft.body} {when} (saksdokumenter med vedlegg)",
-            "url": f"local:{rel}"}
+            "url": _local_url(pdf)}
 
 
-def to_agenda(draft: Draft, attachment: dict | None) -> dict:
-    """The agenda as a dict that passes `agenda.Agenda`. Refuses an unconfirmed draft."""
+def _local_url(pdf: Path) -> str:
+    try:
+        rel = Path(pdf).resolve().relative_to(paths.ROOT.resolve()).as_posix()
+    except ValueError:
+        rel = Path(pdf).resolve().as_posix()
+    return f"local:{rel}"
+
+
+def attachment_for_file(pdf: Path, title: str) -> dict:
+    """A separately uploaded case-paper PDF as an agenda attachment."""
+    return {"title": title, "url": _local_url(pdf)}
+
+
+def to_agenda(draft: Draft, attachment: dict | None,
+              per_item: dict[str, list[dict]] | None = None) -> dict:
+    """The agenda as a dict that passes `agenda.Agenda`. Refuses an unconfirmed draft.
+    `per_item` (separate upload position) replaces `attachment` with files per item."""
     problems = []
     for it in draft.items:
         if it.closed is None:
@@ -239,6 +317,10 @@ def to_agenda(draft: Draft, attachment: dict | None) -> dict:
         if it.name_flags:
             problems.append(f"{it.case_no}: title may contain a name or contact details "
                             f"({', '.join(it.name_flags)}); use a role instead")
+    for f in draft.files:
+        if f.name_flags:
+            problems.append(f"{f.title}: attachment title may contain a name or contact "
+                            f"details ({', '.join(f.name_flags)}); rename it")
     if not draft.items:
         problems.append("the agenda has no items")
     if problems:
@@ -248,7 +330,9 @@ def to_agenda(draft: Draft, attachment: dict | None) -> dict:
                     "municipality": draft.municipality, "date": draft.date,
                     "written_standard": draft.written_standard},
         "items": [{"case_no": it.case_no, "type": it.type, "title": it.title,
-                   "attachments": [dict(attachment)] if attachment else [],
+                   "attachments": ([dict(a) for a in per_item.get(it.case_no, [])]
+                                   if per_item is not None
+                                   else [dict(attachment)] if attachment else []),
                    "closed": it.closed, "in_scope": it.in_scope} for it in draft.items],
     }
     if draft.public_url:

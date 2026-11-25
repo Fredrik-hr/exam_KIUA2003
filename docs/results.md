@@ -22,6 +22,13 @@ LLM mode: `record` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 | described | 11 | 47 | 23 | 103 | 0.49 | 0.52 | 0.20 | 0.29 | 0.53 | 3/3 | 2/2 | 0/103 | 276 |
 | titles_only | 11 | 47 | 19 | 100 | 0.40 | 0.43 | 0.18 | 0.25 | 0.45 | 3/3 | 1/2 | 0/101 | 261 |
 
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 47 | 23 | 2 | 22 | 0 | 1.00 |
+| titles_only | 47 | 19 | 2 | 26 | 0 | 1.00 |
+
 **described, per item**
 
 | item | expected | status | gold | found | selected | recall | precision | removed |
@@ -60,6 +67,13 @@ LLM mode: `record` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | described | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
 | titles_only | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 4 | 4 | 0 | 0 | 0 | 1.00 |
+| titles_only | 4 | 4 | 0 | 0 | 0 | 1.00 |
 
 **described, per item**
 
@@ -94,6 +108,13 @@ LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 | described | 11 | 47 | 23 | 103 | 0.49 | 0.52 | 0.20 | 0.29 | 0.53 | 3/3 | 2/2 | 0/103 | 276 |
 | titles_only | 11 | 47 | 19 | 100 | 0.40 | 0.43 | 0.18 | 0.25 | 0.45 | 3/3 | 1/2 | 0/101 | 261 |
 
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 47 | 23 | 2 | 22 | 0 | 1.00 |
+| titles_only | 47 | 19 | 2 | 26 | 0 | 1.00 |
+
 **described, per item**
 
 | item | expected | status | gold | found | selected | recall | precision | removed |
@@ -133,6 +154,13 @@ LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 | described | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
 | titles_only | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
 
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 4 | 4 | 0 | 0 | 0 | 1.00 |
+| titles_only | 4 | 4 | 0 | 0 | 0 | 1.00 |
+
 **described, per item**
 
 | item | expected | status | gold | found | selected | recall | precision | removed |
@@ -165,6 +193,13 @@ LLM mode: `live` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=lla
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | described | 6 | 83 | 8 | 117 | 0.10 | 0.21 | 0.08 | 0.09 | 0.10 | 0/0 | 0/0 | 2/119 | 227 |
 | titles_only | 6 | 83 | 16 | 134 | 0.19 | 0.33 | 0.12 | 0.15 | 0.20 | 0/0 | 0/0 | 0/134 | 232 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 83 | 8 | 0 | 63 | 12 | 0.86 |
+| titles_only | 83 | 16 | 1 | 54 | 12 | 0.86 |
 
 **described, per item**
 
@@ -222,6 +257,13 @@ LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | described | 6 | 83 | 8 | 117 | 0.10 | 0.21 | 0.08 | 0.09 | 0.10 | 0/0 | 0/0 | 2/119 | 227 |
 | titles_only | 6 | 83 | 16 | 134 | 0.19 | 0.33 | 0.12 | 0.15 | 0.20 | 0/0 | 0/0 | 0/134 | 232 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 83 | 8 | 0 | 63 | 12 | 0.86 |
+| titles_only | 83 | 16 | 1 | 54 | 12 | 0.86 |
 
 **described, per item**
 

@@ -18,6 +18,18 @@ img.page{width:100%;border:1px solid var(--rule);background:#fff;border-radius:2
 .why p{margin:0;font-size:14px}.why .label{margin-bottom:2px}
 mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid var(--warn-rule);padding:0 1px}
 .cat{font-weight:700;color:var(--fg)}
+.chip.added{background:var(--brand-tint);color:var(--fg);font-weight:600}
+details.pool{background:var(--panel);border:1px solid var(--rule);border-radius:6px;margin-bottom:12px}
+details.pool>summary{cursor:pointer;padding:14px 20px;font-weight:700;font-size:17px}
+details.pool>summary span{font-weight:400;color:var(--muted);font-size:14px}
+details.pool .in{padding:0 20px 16px}
+.hit{border-top:1px solid var(--rule);padding:12px 0;display:flex;flex-direction:column;gap:6px}
+.hit blockquote{margin:0;padding:8px 12px;background:var(--quote);border-radius:4px;white-space:pre-wrap;
+font-family:"Source Serif 4","Source Serif Pro",Georgia,serif;font-size:15px;line-height:1.5}
+.refused{padding:10px 14px;border:1px solid var(--warn-rule);background:var(--warn-bg);border-radius:6px;margin-bottom:12px}
+table.cov td,table.cov th{padding:4px 8px;text-align:left;vertical-align:top}
+table.cov td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.cov tr.none td{color:var(--muted)}
 {% endblock %}
 {% block body %}
 <div class="row">
@@ -86,7 +98,7 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid var(--warn-
     {% set removed = e.segment_id in state.removed %}
     <article class="ex {% if removed %}removed{% endif %}">
       <div class="txt">
-        <div class="actions tiny muted" style="gap:8px"><strong style="color:var(--fg)">#{{ loop.index }}</strong>{% if e.category %}<span class="chip cat">{{ t.categories[e.category] }}</span>{% endif %}<span>{{ t.relevance[e.relevance] }}</span>{% if removed %}<strong style="color:var(--bad)">{{ t.removed }}</strong>{% endif %}</div>
+        <div class="actions tiny muted" style="gap:8px"><strong style="color:var(--fg)">#{{ loop.index }}</strong>{% if e.category %}<span class="chip cat">{{ t.categories[e.category] }}</span>{% endif %}<span>{{ t.relevance[e.relevance] }}</span>{% if e.found_via.startswith("reviewer:") %}<span class="chip added">{{ t.pool.added_chip }}</span>{% endif %}{% if removed %}<strong style="color:var(--bad)">{{ t.removed }}</strong>{% endif %}</div>
         <blockquote>{{ e | highlight }}</blockquote>
         {% if e.table_header %}<p class="tiny muted" style="margin:0">{{ t.table_header }}: {{ e.table_header }}</p>{% endif %}
         <p class="tiny muted" style="margin:0">{{ e.document_title }} · {{ t.page }} {{ e.physical_page }}{% if e.printed_page_label %} ({{ t.printed }} {{ e.printed_page_label }}){% endif %}{% if e.section_path %} · {{ e.section_path | join(" › ") }}{% endif %}{% if e.source_url and e.source_url.startswith("http") %} · <a href="{{ e.source_url }}" target="_blank" rel="noopener">{{ t.open_pdf }}</a>{% endif %}</p>
@@ -114,6 +126,82 @@ mark{background:var(--warn-bg);color:inherit;border-bottom:2px solid var(--warn-
     {% else %}
     <p class="muted">{{ t.nothing }}</p>
     {% endfor %}
+
+    {% if brief.status != "skipped" %}
+    {% macro add_form(seg_id, source) %}
+    <form class="inline actions" method="post" action="/i/{{ base }}/{{ case }}/action" style="gap:8px">
+      <input type="hidden" name="op" value="add"><input type="hidden" name="segment_id" value="{{ seg_id }}">
+      <input type="hidden" name="source" value="{{ source }}"><input type="hidden" name="q" value="{{ q }}">
+      <label class="tiny">{{ t.pool.category }}
+        <select name="category">{% for c in categories %}<option value="{{ c }}" {% if c == "other" %}selected{% endif %}>{{ t.categories[c] }}</option>{% endfor %}</select>
+      </label>
+      <button class="btn sm">{{ t.pool.add }}</button>
+    </form>
+    {% endmacro %}
+    {% macro seg_meta(s) %}<p class="tiny muted" style="margin:0">{{ t.page }} {{ s.page }}{% if s.section_path %} · {{ s.section_path | join(" › ") }}{% endif %}</p>{% endmacro %}
+    <section id="pool" aria-labelledby="pool-h" style="margin-top:28px">
+      <h2 id="pool-h" style="font-size:20px;margin:0 0 4px">{{ t.pool.h }}</h2>
+      <p class="small muted" style="margin:0 0 12px">{{ t.pool.intro }}</p>
+      {% if refused %}<div class="refused small" role="alert"><strong>{{ t.pool.refused }}</strong> {{ refused }}</div>{% endif %}
+      {% if not pool %}
+      <p class="small muted">{{ t.pool.missing }}</p>
+      {% else %}
+      <details class="pool">
+        <summary>{{ t.pool.other_h }} ({{ other_hits | length }}) <span>– {{ t.pool.other_sub }}</span></summary>
+        <div class="in">
+          {% for h in other_hits %}
+          {% set v = "cross_reference" if h.via.startswith("cross_reference_from") else h.via %}
+          <div class="hit">
+            <div class="tiny muted">{{ t.pool.rank.format(rank=h.rank) }} · {{ t.pool.via.get(v, v) }}{% if h.query %} · «{{ h.query }}»{% endif %}</div>
+            <blockquote>{{ h.segment.text }}</blockquote>
+            {{ seg_meta(h.segment) }}
+            {{ add_form(h.segment_id, "other_hit") }}
+          </div>
+          {% else %}<p class="small muted">{{ t.pool.other_none }}</p>{% endfor %}
+        </div>
+      </details>
+
+      <details class="pool" {% if q or refused %}open{% endif %}>
+        <summary>{{ t.pool.search_h }} <span>– {{ t.pool.search_sub }}</span></summary>
+        <div class="in">
+          <form method="get" action="/i/{{ base }}/{{ case }}#pool" class="actions" role="search" style="gap:8px;margin-bottom:8px">
+            <input type="search" name="q" value="{{ q }}" maxlength="200" placeholder="{{ t.pool.search_ph }}" aria-label="{{ t.pool.search_h }}" style="flex:1 1 260px">
+            <button class="btn sm">{{ t.pool.search_btn }}</button>
+          </form>
+          {% if q %}
+          <p class="small muted" style="margin:0">{% if results %}{{ t.pool.results.format(n=results | length, q=q) }}{% else %}{{ t.pool.no_results.format(q=q) }}{% endif %}</p>
+          {% for r in results %}
+          <div class="hit">
+            <blockquote>{{ r.segment.text }}</blockquote>
+            {{ seg_meta(r.segment) }}
+            {% if r.in_brief %}<p class="tiny" style="margin:0"><strong>{{ t.pool.in_brief }}</strong></p>
+            {% else %}{% if r.other_hit %}<p class="tiny muted" style="margin:0">{{ t.pool.also_other }}</p>{% endif %}{{ add_form(r.segment.id, "search") }}{% endif %}
+          </div>
+          {% endfor %}
+          {% endif %}
+        </div>
+      </details>
+
+      <details class="pool">
+        <summary>{{ t.pool.cov_h }} <span>– {{ t.pool.cov_sub }}</span></summary>
+        <div class="in scroll">
+          <table class="cov small">
+            <tr><th>{{ t.pool.cov_section }}</th><th>{{ t.pool.cov_pages }}</th><th>{{ t.pool.cov_segments }}</th><th>{{ t.pool.cov_cands }}</th><th>{{ t.pool.cov_selected }}</th></tr>
+            {% for g in coverage %}
+            <tr {% if not g.candidates %}class="none"{% endif %}>
+              <td>{{ g.section | join(" › ") or t.pool.no_section }}{% if g.own_item %} <span class="chip">{{ t.pool.cov_own }}</span>{% endif %}</td>
+              <td>{{ g.first_page }}{% if g.last_page != g.first_page %}–{{ g.last_page }}{% endif %}</td>
+              <td class="n">{{ g.segments }}</td>
+              <td class="n">{% if g.candidates %}{{ g.candidates }}{% else %}<em>{{ t.pool.cov_none }}</em>{% endif %}</td>
+              <td class="n">{{ g.selected }}</td>
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+      </details>
+      {% endif %}
+    </section>
+    {% endif %}
 
     <section aria-labelledby="log" style="margin-top:28px">
       <h2 id="log" style="font-size:20px;margin:0 0 8px">{{ t.audit }}</h2>

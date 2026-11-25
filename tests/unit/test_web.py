@@ -453,3 +453,237 @@ def test_public_url_from_draft_reaches_agenda(client, tmp_path):
     assert agenda.meeting.public_url == "https://example.no/moter/1"
     bad = _draft_form() | {"public_url": "javascript:alert(1)"}
     assert client.post(loc, data=bad).status_code == 400
+
+
+# --- S11 review pool: other hits, search, coverage, reviewer additions ---------------------
+
+def _with_pool(tmp_path, simple_pdf, monkeypatch):
+    """Write a review pool for PS 1/26 from the real fixture PDF; returns its segments."""
+    from briefer import privacy, review_pool, verify
+    from briefer.parse import parse
+
+    d = tmp_path / "runs" / "r1" / "m1" / "described"
+    doc = parse(simple_pdf, "ab" * 32, "local:doc.pdf", "Doc")
+    doc, _ = privacy.screen(doc)
+    doc = doc.model_copy(update={"rejected": None})  # tiny fixture; see test_review_pool
+    monkeypatch.setattr(verify, "_url_ok", lambda url: url == "local:doc.pdf")
+    other = next(s for s in doc.segments if "tabell 3" in s.text)
+    flagged = next(s for s in doc.segments if not privacy.indexable(s))
+    review_pool.write_docs(d, {doc.doc_id: doc})
+    pool = review_pool.build("PS 1/26", {doc.doc_id}, {doc.doc_id: doc},
+                             [{"id": other.id, "score": 0.5, "via": "section",
+                               "query": "driftsramme"}], [])
+    review_pool.pool_path(d, "PS_1_26").write_text(json.dumps(pool), encoding="utf-8")
+    return other, flagged
+
+
+def test_item_page_shows_pool_blocks(client, tmp_path, simple_pdf, monkeypatch):
+    other, _ = _with_pool(tmp_path, simple_pdf, monkeypatch)
+    page = client.get(BASE).text
+    assert "Andre treff som ikke ble valgt (1)" in page and other.text in page
+    assert "Søk i sakens dokumenter" in page and "Dekning per seksjon" in page
+    assert "ingen treff" in page
+
+
+def test_item_page_without_pool_says_run_again(client):
+    page = client.get(BASE).text
+    assert "Kjør saken på nytt" in page and "Andre treff som ikke ble valgt" not in page
+
+
+def test_add_other_hit_is_copied_checked_labelled_and_audited(client, tmp_path, simple_pdf,
+                                                               monkeypatch):
+    other, _ = _with_pool(tmp_path, simple_pdf, monkeypatch)
+    client.post(BASE + "/action", data={"op": "approve"})
+    r = client.post(BASE + "/action", data={"op": "add", "segment_id": other.id,
+                                            "source": "other_hit", "category": "background"})
+    assert r.status_code == 200
+    state = store.get_state("r1/m1/described/PS_1_26", {})
+    added = state["added"][other.id]
+    assert added["text"] == other.text and added["found_via"] == "reviewer:other_hit"
+    assert added["note"] == "" and state["order"][-1] == other.id
+    assert state["status"] == "awaiting_review"          # adding sends it back for review
+    page = client.get(BASE).text
+    assert "Lagt til av saksbehandler" in page and "Andre treff som ikke ble valgt (0)" in page
+    assert store.audit("r1/m1/described/PS_1_26")[-1][2:] == ("add", f"{other.id} from other_hit")
+    client.post(BASE + "/action", data={"op": "approve"})
+    md = client.get("/export/r1/m1/described/PS_1_26.md").text
+    assert other.text in md and "lagt til av saksbehandler fra andre treff" in md
+    pdf = client.post(EXPORT + ".pdf", data={"language": "nb", "confirm_pii": "yes"})
+    text = _pdf_text(pdf.content)
+    assert "tabell 3" in text and "lagt til av saksbehandler" in text
+
+
+def test_add_refuses_foreign_and_flagged_segments(client, tmp_path, simple_pdf, monkeypatch):
+    _, flagged = _with_pool(tmp_path, simple_pdf, monkeypatch)
+    for seg_id, source in [(flagged.id, "search"), ("doc_cdcdcdcd:p0001:s001", "search"),
+                           ("doc_abababab:p0001:s001", "model")]:
+        r = client.post(BASE + "/action", data={"op": "add", "segment_id": seg_id,
+                                                "source": source})
+        assert r.status_code == 400
+    assert store.get_state("r1/m1/described/PS_1_26", {"extracts": [], "brief_language": "nb",
+                                                       "status": "x"})["added"] == {}
+
+
+def test_add_failing_checks_is_refused_and_logged(client, tmp_path, simple_pdf, monkeypatch):
+    from briefer import verify
+
+    other, _ = _with_pool(tmp_path, simple_pdf, monkeypatch)
+    monkeypatch.setattr(verify, "_url_ok", lambda url: False)   # V5 fails
+    r = client.post(BASE + "/action", data={"op": "add", "segment_id": other.id,
+                                            "source": "other_hit", "q": "skole"})
+    assert "refused=V5" in str(r.url) and "q=skole" in str(r.url)
+    assert "ikke besto kontrollen" in r.text
+    log = store.audit("r1/m1/described/PS_1_26")
+    assert log[-1][2] == "add_refused" and log[-1][3].startswith(other.id)
+    assert other.id not in store.get_state("r1/m1/described/PS_1_26", {})["added"]
+
+
+def test_search_never_shows_flagged_text_and_is_not_logged(client, tmp_path, simple_pdf,
+                                                           monkeypatch):
+    _with_pool(tmp_path, simple_pdf, monkeypatch)
+    page = client.get(BASE, params={"q": "kontakt ola example tlf"}).text
+    assert "ola@example.no" not in page and "Ingen treff på" in page
+    assert not store.audit("r1/m1/described/PS_1_26")
+
+
+# --- Second upload position: agenda and case papers separately ---------------------------
+
+def _paper(tmp_path, name, lines):
+    from .conftest import make_pdf
+
+    return make_pdf(tmp_path / name, [[(x, 11, False, (0, 0, 0)) for x in lines]])
+
+
+def _upload_separate(client, pdf):
+    with open(pdf, "rb") as f:
+        return client.post("/upload/separate",
+                           files={"file": ("saksliste.pdf", f, "application/pdf")},
+                           follow_redirects=False)
+
+
+def _attach(client, loc, data, papers):
+    files = [("papers_multi", (p.name, open(p, "rb"), "application/pdf")) for p in papers]
+    try:
+        return client.post(loc.split("?")[0], data=data | {"mode": "separate",
+                                                           "step": "attach"}, files=files)
+    finally:
+        for _, (_, fh, _) in files:
+            fh.close()
+
+
+def _file_fields(page: str) -> dict:
+    """The per-file hidden/text fields and ticked boxes as the browser would send them."""
+    import re
+
+    data = {"n_files": re.search(r'name="n_files" value="(\d+)"', page).group(1)}
+    for k, v in re.findall(r'name="(file_(?:token|title)_\d+)" value="([^"]*)"', page):
+        data[k] = v
+    ticks: dict[str, list[str]] = {}
+    for k, v in re.findall(r'name="(file_(?:case|all)_\d+)" value="(\d+)" checked', page):
+        ticks.setdefault(k, []).append(v)
+    return data | ticks
+
+
+def test_front_page_has_both_upload_positions(client):
+    page = client.get("/").text
+    assert 'action="/upload"' in page and 'action="/upload/separate"' in page
+    assert "Agenda og saksdokumenter hver for seg" in page
+
+
+def test_separate_flow_suggests_and_attaches_per_item(client, tmp_path):
+    from briefer.agenda import load
+
+    r = _upload_separate(client, _innkalling(tmp_path))
+    assert r.status_code == 303 and r.headers["location"].endswith("?mode=separate")
+    loc = r.headers["location"]
+    page = client.get(loc).text
+    assert "Saksdokumenter" in page and 'name="papers_multi"' in page
+    a = _paper(tmp_path, "PS_1_26_saksframlegg.pdf", ["Saksframlegg", "Budsjett"])
+    b = _paper(tmp_path, "felles.pdf", ["Vedlegg til sak 1/26 og 2/26"])
+    c = _paper(tmp_path, "kart.pdf", ["Et kart uten saksnummer"])
+    form = _draft_form()
+    r = _attach(client, loc, form, [a, b, c])
+    assert r.status_code == 200, r.text
+    assert "PS 1 26 saksframlegg" in r.text and "Fant ikke noe saksnummer" in r.text
+    fields = _file_fields(r.text)
+    assert fields["file_case_0"] == ["0"]                 # from the file name
+    assert fields["file_case_1"] == ["0", "1"]            # from the text: both items
+    assert "file_case_2" not in fields                    # nothing suggested
+    fields["file_all_2"] = "1"                            # the organiser: "Alle saker"
+    r = client.post(loc.split("?")[0], data=form | fields | {"mode": "separate",
+                                                             "step": "save"},
+                    follow_redirects=False)
+    assert r.status_code == 303, r.text
+    agenda = load(tmp_path / "inbox" / "pending" / r.headers["location"].rsplit("/", 1)[1])
+    att = {i.case_no: [x.title for x in i.attachments] for i in agenda.items}
+    assert att == {"PS 1/26": ["PS 1 26 saksframlegg", "felles", "kart"],
+                   "PS 2/26": ["felles", "kart"]}
+    urls = [x.url for i in agenda.items for x in i.attachments]
+    assert not any(u.endswith("innkalling.pdf") for u in urls)   # agenda is not attached
+    from briefer.fetch import resolve_local
+
+    assert all(resolve_local(u).is_file() for u in urls)
+
+
+def test_separate_item_without_files_is_warned_not_blocked(client, tmp_path):
+    loc = _upload_separate(client, _innkalling(tmp_path)).headers["location"]
+    a = _paper(tmp_path, "PS_1_26.pdf", ["Saksframlegg"])
+    r = _attach(client, loc, _draft_form(("process", "process")), [a])
+    r = client.post(loc.split("?")[0], data=_draft_form(("process", "process"))
+                    | _file_fields(r.text) | {"mode": "separate", "step": "save"},
+                    follow_redirects=False)
+    assert r.status_code == 303
+    page = client.get(r.headers["location"]).text
+    assert "Saker uten vedlegg:" in page and "PS 2/26" in page and "Start kjøring" in page
+
+
+def test_attach_keeps_left_out_rows_and_typed_values(client, tmp_path):
+    loc = _upload_separate(client, _innkalling(tmp_path)).headers["location"]
+    form = _draft_form(("process", "leave_out")) | {"body": "Endret utvalg"}
+    r = _attach(client, loc, form, [_paper(tmp_path, "x.pdf", ["sak 2/26"])])
+    assert 'value="leave_out" selected' in r.text and 'value="Endret utvalg"' in r.text
+    assert "file_case_0" not in _file_fields(r.text)  # left-out item is not offered
+
+
+def test_separate_refusals(client, tmp_path, monkeypatch):
+    from briefer.web import app as webapp_mod
+
+    loc = _upload_separate(client, _innkalling(tmp_path)).headers["location"]
+    # not a PDF
+    r = client.post(loc.split("?")[0], data=_draft_form() | {"mode": "separate",
+                                                             "step": "attach"},
+                    files=[("papers_multi", ("a.docx", b"PK..", "application/octet-stream"))])
+    assert r.status_code == 400 and "a.docx" in r.text
+    # too many files
+    monkeypatch.setattr(webapp_mod, "MAX_PAPERS", 1)
+    two = [_paper(tmp_path, f"p{i}.pdf", ["x"]) for i in range(2)]
+    r = _attach(client, loc, _draft_form(), two)
+    assert r.status_code == 400 and "Høyst 1 saksdokumenter" in r.text
+    # forged file token
+    r = client.post(loc.split("?")[0], data=_draft_form() | {
+        "mode": "separate", "step": "save", "n_files": "1",
+        "file_token_0": "..%2Fsecret.pdf", "file_case_0": "0"})
+    assert r.status_code == 400
+    assert not (tmp_path / "inbox").exists()
+
+
+def test_separate_name_in_file_title_is_refused(client, tmp_path):
+    loc = _upload_separate(client, _innkalling(tmp_path)).headers["location"]
+    r = _attach(client, loc, _draft_form(), [_paper(tmp_path, "PS_1_26.pdf", ["x"])])
+    fields = _file_fields(r.text) | {"file_title_0": "Uttalelse fra Kari Nordmann"}
+    r = client.post(loc.split("?")[0], data=_draft_form() | fields
+                    | {"mode": "separate", "step": "save"})
+    assert r.status_code == 400 and "attachment title" in r.text
+    assert not (tmp_path / "inbox").exists()
+
+
+def test_old_position_ignores_separate_fields(client, tmp_path):
+    """The one-file position is unchanged: the uploaded notice is every item's attachment."""
+    from briefer.agenda import load
+
+    loc = _upload_pdf(client, _innkalling(tmp_path)).headers["location"]
+    assert 'name="papers_multi"' not in client.get(loc).text
+    r = client.post(loc, data=_draft_form() | {"n_files": "1", "file_token_0": "x.pdf"},
+                    follow_redirects=False)
+    agenda = load(tmp_path / "inbox" / "pending" / r.headers["location"].rsplit("/", 1)[1])
+    assert agenda.items[0].attachments[0].url.endswith("innkalling.pdf")

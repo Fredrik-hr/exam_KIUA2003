@@ -24,6 +24,7 @@ import re
 import stat
 from pathlib import Path
 from typing import Annotated
+from urllib.parse import urlencode
 
 import fitz
 import yaml
@@ -31,8 +32,9 @@ from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from markupsafe import Markup
+from starlette.datastructures import UploadFile as StarletteUpload
 
-from .. import agenda_import, assemble, meeting_export, paths, pipeline
+from .. import agenda_import, assemble, meeting_export, paths, pipeline, review_pool, verify
 from ..agenda import Agenda, AgendaError, gate, parse
 from . import store
 from .i18n import LANGS, UI
@@ -160,9 +162,14 @@ def _skip_kind(reason: str | None) -> str | None:
     return "scope"
 
 
+def _all_extracts(brief: dict, state: dict) -> dict[str, dict]:
+    return {**{e["segment_id"]: e for e in brief["extracts"]}, **state.get("added", {})}
+
+
 def reviewed(brief: dict, state: dict) -> dict:
-    """The brief as the organiser left it: removed extracts dropped, order applied."""
-    by_id = {e["segment_id"]: e for e in brief["extracts"]}
+    """The brief as the organiser left it: removed extracts dropped, order applied, and
+    extracts the organiser added (built and checked by code) included."""
+    by_id = _all_extracts(brief, state)
     extracts = [by_id[i] for i in state["order"] if i in by_id and i not in state["removed"]]
     lang = state["language"]
     out = {**brief, "extracts": extracts, "status": state["status"], "brief_language": lang,
@@ -340,16 +347,31 @@ def orientation(run_id: str, meeting: str, style: str, request: Request):
 
 
 @app.get("/i/{run_id}/{meeting}/{style}/{case}", response_class=HTMLResponse)
-def item(run_id: str, meeting: str, style: str, case: str, request: Request):
+def item(run_id: str, meeting: str, style: str, case: str, request: Request,
+         q: str = "", refused: str = ""):
     _check_auth(request)
     d = _run_dir(run_id, meeting, style)
     brief, _ = _brief(d, case)
     key = _key(run_id, meeting, style, case)
     state = store.get_state(key, brief)
-    by_id = {e["segment_id"]: e for e in brief["extracts"]}
+    by_id = _all_extracts(brief, state)
     ordered = [by_id[i] for i in state["order"] if i in by_id]
     summary = json.loads((d / "run.json").read_text(encoding="utf-8"))
+    # Review pool (S11): other hits, search over the item's documents, coverage. Searching
+    # is read-only and is not logged (search terms could contain names).
+    pool = review_pool.load(d, case, summary["documents"])
+    q = q.strip()[:200]
+    other_hits, results = [], []
+    if pool:
+        other_hits = [h for h in pool.other_hits() if h["segment_id"] not in by_id]
+        other_ids = {h["segment_id"] for h in pool.data["other_hits"]}
+        if q:
+            results = [{"segment": s, "in_brief": s.id in state["order"],
+                        "other_hit": s.id in other_ids} for s, _ in pool.search(q)]
     return _page(request, "item.html", brief=brief, state=state, extracts=ordered,
+                 pool=pool, other_hits=other_hits, q=q, results=results,
+                 coverage=pool.data["coverage"] if pool else [],
+                 refused=refused[:300], categories=review_pool.CATEGORIES,
                  base=f"{run_id}/{meeting}/{style}", case=case, audit=store.audit(key),
                  note_label=assemble.NOTE_LABEL[state["language"]],
                  siblings=_items(d, summary, run_id, meeting, style),
@@ -357,17 +379,56 @@ def item(run_id: str, meeting: str, style: str, case: str, request: Request):
                  kept=len([s for s in state["order"] if s not in state["removed"]]))
 
 
+def _add_extract(d: Path, case: str, brief: dict, state: dict, segment_id: str,
+                 source: str, category: str) -> str | None:
+    """Add one segment of this item's documents to the brief. The text is copied from the
+    parsed segment by code and must pass V1–V5 (and V6 on the resulting brief). Returns the
+    reason when the addition is refused; `state` is changed only on success."""
+    summary = json.loads((d / "run.json").read_text(encoding="utf-8"))
+    pool = review_pool.load(d, case, summary["documents"])
+    if pool is None:
+        raise HTTPException(400, "this run has no review pool")
+    if source not in review_pool.SOURCES or segment_id not in pool.segment_ids:
+        raise HTTPException(400, "segment not in this item's documents")
+    if segment_id in state["order"]:      # already in the brief: adding again restores it
+        state["removed"] = [s for s in state["removed"] if s != segment_id]
+        return None
+    e = pool.extract(segment_id, source, category or None)
+    fails = verify.check_extract(e, pool.source_docs())
+    if fails:
+        return fails[0][:200]
+    candidate = {**state, "added": {**state["added"], segment_id: e.model_dump()},
+                 "order": [*state["order"], segment_id]}
+    schema = verify.v6_schema({**brief, "extracts": reviewed(brief, candidate)["extracts"]})
+    if schema:
+        return schema[:200]
+    state.update(added=candidate["added"], order=candidate["order"])
+    return None
+
+
 @app.post("/i/{run_id}/{meeting}/{style}/{case}/action")
 def action(run_id: str, meeting: str, style: str, case: str, request: Request,
            op: str = Form(...), segment_id: str = Form(""), note: str = Form(""),
-           language: str = Form("")):
+           language: str = Form(""), source: str = Form(""), category: str = Form(""),
+           q: str = Form("")):
     _check_auth(request)
     d = _run_dir(run_id, meeting, style)
     brief, _ = _brief(d, case)
     key = _key(run_id, meeting, style, case)
     state = store.get_state(key, brief)
-    if state["status"] in ("skipped", "halted") and op in ("approve",):
+    here = f"/i/{run_id}/{meeting}/{style}/{case}"
+    if state["status"] in ("skipped", "halted") and op in ("approve", "add"):
         raise HTTPException(400, "this item cannot be approved")
+    if op == "add":
+        refused = _add_extract(d, case, brief, state, segment_id, source, category)
+        if refused:
+            store.save_state(key, state, "add_refused", f"{segment_id} {refused}")
+            return RedirectResponse(f"{here}?{urlencode({'refused': refused, 'q': q})}#pool",
+                                    status_code=303)
+        if state["status"] == "approved":
+            state["status"] = "awaiting_review"
+        store.save_state(key, state, "add", f"{segment_id} from {source}")
+        return RedirectResponse(f"{here}?{urlencode({'q': q})}#pool", status_code=303)
     if op == "remove" and segment_id in state["order"]:
         state["removed"] = sorted(set(state["removed"]) | {segment_id})
     elif op == "restore":
@@ -488,6 +549,21 @@ def _upload_name(name: str) -> str:
     return name
 
 
+@app.post("/upload/separate", response_class=HTMLResponse)
+async def upload_separate(request: Request, file: Annotated[UploadFile | None, File()] = None):
+    """Second upload position: the agenda alone; case papers are added in the draft form."""
+    _check_auth(request)
+    t = UI[_lang(request)]
+    if file is None or not file.filename:
+        return _page(request, "upload.html", status_code=400, view="error",
+                     errors=[t["err_empty"]])
+    try:
+        src = await _save_document(file, agenda_import.SUFFIXES)
+    except ValueError as e:
+        return _page(request, "upload.html", status_code=400, view="error", errors=[t[str(e)]])
+    return RedirectResponse(f"/upload/draft/{src.name}?mode=separate", status_code=303)
+
+
 @app.get("/upload/{name}", response_class=HTMLResponse)
 def upload_preview(name: str, request: Request):
     _check_auth(request)
@@ -498,9 +574,10 @@ def upload_preview(name: str, request: Request):
         rows = [{"item": g.item, "process": g.process, "skip": _skip_kind(g.skip_reason)}
                 for g in (gate(i) for i in agenda.items)]
         urls = sorted({a.url for i in agenda.items for a in i.attachments})
+        no_files = [r["item"].case_no for r in rows if r["process"] and not r["item"].attachments]
         return _page(request, "upload.html", view="preview", name=name, agenda=agenda,
                      rows=rows, urls=urls, size=pending.stat().st_size,
-                     n_process=sum(r["process"] for r in rows))
+                     n_process=sum(r["process"] for r in rows), no_files=no_files)
     if started.exists():
         agenda = parse(started.read_text(encoding="utf-8"), name)
         return _page(request, "upload.html", view="started", name=name, agenda=agenda,
@@ -569,25 +646,75 @@ def _document(token: str) -> Path:
 
 
 def _draft_page(request: Request, token: str, draft, errors: list[str] | None = None,
-                status_code: int = 200) -> HTMLResponse:
+                status_code: int = 200, mode: str = "") -> HTMLResponse:
     return _page(request, "upload.html", status_code=status_code, view="draft", token=token,
                  draft=draft, errors=errors or [], is_word=token.lower().endswith(".docx"),
-                 types=[x.value for x in agenda_import.ItemType])
+                 types=[x.value for x in agenda_import.ItemType], mode=mode,
+                 max_papers=MAX_PAPERS)
 
 
 @app.get("/upload/draft/{token}", response_class=HTMLResponse)
-def upload_draft(token: str, request: Request):
+def upload_draft(token: str, request: Request, mode: str = ""):
     _check_auth(request)
     src = _document(token)
     try:
         draft = agenda_import.convert(src)
     except agenda_import.AgendaImportError as e:
         return _page(request, "upload.html", status_code=400, view="error", errors=[str(e)])
-    return _draft_page(request, token, draft)
+    return _draft_page(request, token, draft, mode=_mode(mode))
+
+
+def _mode(mode: str) -> str:
+    return "separate" if mode == "separate" else ""
 
 
 # One "Handling" choice per row, written as explicit closed / in_scope (no defaults).
 HANDLING = {"process": (False, True), "closed": (True, False), "out_of_scope": (False, False)}
+
+
+def _form_get(form):
+    def get(k: str) -> str:
+        v = form.get(k, "")
+        return v.strip() if isinstance(v, str) else ""
+    return get
+
+
+def _draft_from_form(form, t: dict, keep_left_out: bool = False
+                     ) -> tuple[agenda_import.Draft, list[str], dict[str, str]]:
+    """The draft as the organiser left the form, the handling errors, and {row index:
+    case_no} for every row (used to read the per-file item ticks)."""
+    get = _form_get(form)
+    draft = agenda_import.Draft(
+        meeting_id=get("meeting_id"), body=get("body"), municipality=get("municipality"),
+        date=get("date"), written_standard=get("written_standard") or "nb",
+        public_url=get("public_url"))
+    errors: list[str] = []
+    rows: dict[str, str] = {}
+    for i in range(min(int(get("n") or 0), 500)):
+        handling = get(f"handling_{i}")
+        rows[str(i)] = get(f"case_no_{i}")
+        if handling == "leave_out" and not keep_left_out:
+            continue
+        closed, in_scope = HANDLING.get(handling, (None, None))
+        item = agenda_import.DraftItem(
+            case_no=get(f"case_no_{i}"), title=get(f"title_{i}"), type=get(f"type_{i}"),
+            suggested_closed=bool(get(f"suggested_closed_{i}")),
+            closed=closed, in_scope=in_scope, leave_out=handling == "leave_out")
+        if closed is None and handling != "leave_out":
+            errors.append(t["err_handling"].format(case=item.case_no or f"#{i + 1}"))
+        draft.items.append(item)
+    return draft, errors, rows
+
+
+def _save_pending(src: Path, draft: agenda_import.Draft, raw: dict) -> RedirectResponse:
+    text = (f"# Imported from an uploaded meeting notice ({src.name}) and confirmed in the "
+            "review UI.\n" + yaml.safe_dump(raw, allow_unicode=True, sort_keys=False, width=100))
+    parse(text, "agenda.yaml")  # the same check as a .yaml upload
+    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
+    name = f"upload_{stamp}_{pipeline.slug(draft.meeting_id) or 'agenda'}.yaml"
+    paths.INBOX_PENDING.mkdir(parents=True, exist_ok=True)
+    (paths.INBOX_PENDING / name).write_text(text, encoding="utf-8")
+    return RedirectResponse(f"/upload/{name}", status_code=303)
 
 
 @app.post("/upload/draft/{token}", response_class=HTMLResponse)
@@ -596,28 +723,9 @@ async def upload_draft_confirm(token: str, request: Request):
     t = UI[_lang(request)]
     src = _document(token)
     form = await request.form()
-
-    def get(k: str) -> str:
-        v = form.get(k, "")
-        return v.strip() if isinstance(v, str) else ""
-
-    draft = agenda_import.Draft(
-        meeting_id=get("meeting_id"), body=get("body"), municipality=get("municipality"),
-        date=get("date"), written_standard=get("written_standard") or "nb",
-        public_url=get("public_url"))
-    errors: list[str] = []
-    for i in range(min(int(get("n") or 0), 500)):
-        handling = get(f"handling_{i}")
-        if handling == "leave_out":
-            continue
-        closed, in_scope = HANDLING.get(handling, (None, None))
-        item = agenda_import.DraftItem(
-            case_no=get(f"case_no_{i}"), title=get(f"title_{i}"), type=get(f"type_{i}"),
-            suggested_closed=bool(get(f"suggested_closed_{i}")),
-            closed=closed, in_scope=in_scope)
-        if closed is None:
-            errors.append(t["err_handling"].format(case=item.case_no or f"#{i + 1}"))
-        draft.items.append(item)
+    if _form_get(form)("mode") == "separate":
+        return await _confirm_separate(request, t, token, src, form)
+    draft, errors, _ = _draft_from_form(form, t)
     agenda_import.flag_names(draft)
 
     papers = None
@@ -639,12 +747,72 @@ async def upload_draft_confirm(token: str, request: Request):
                    if ": choose closed" not in x and ": choose in_scope" not in x]
     if errors or raw is None:
         return _draft_page(request, token, draft, errors, 400)
+    return _save_pending(src, draft, raw)
 
-    text = (f"# Imported from an uploaded meeting notice ({src.name}) and confirmed in the "
-            "review UI.\n" + yaml.safe_dump(raw, allow_unicode=True, sort_keys=False, width=100))
-    parse(text, "agenda.yaml")  # the same check as a .yaml upload
-    stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    name = f"upload_{stamp}_{pipeline.slug(draft.meeting_id) or 'agenda'}.yaml"
-    paths.INBOX_PENDING.mkdir(parents=True, exist_ok=True)
-    (paths.INBOX_PENDING / name).write_text(text, encoding="utf-8")
-    return RedirectResponse(f"/upload/{name}", status_code=303)
+
+# --- Separate upload position: agenda on its own, case papers as one or more PDFs --------
+
+MAX_PAPERS = 20
+
+
+def _paper(token: str) -> Path:
+    """A case-paper PDF uploaded earlier in this draft (same guard as `_document`)."""
+    p = _document(token)
+    if p.suffix.lower() != ".pdf":
+        raise HTTPException(400, "bad upload reference")
+    return p
+
+
+async def _confirm_separate(request: Request, t: dict, token: str, src: Path, form
+                            ) -> HTMLResponse | RedirectResponse:
+    """step=attach: save newly chosen PDFs, suggest items for them by case number, and show
+    the form again. step=save: attach each file to the ticked items and save the agenda.
+    The agenda file itself is never an attachment here."""
+    get = _form_get(form)
+    draft, errors, rows = _draft_from_form(form, t, keep_left_out=True)
+    for j in range(min(int(get("n_files") or 0), MAX_PAPERS)):
+        ftoken = get(f"file_token_{j}")
+        if not ftoken or get(f"file_remove_{j}"):
+            continue
+        _paper(ftoken)
+        cases = [rows[i] for i in form.getlist(f"file_case_{j}") if i in rows]
+        draft.files.append(agenda_import.DraftFile(
+            token=ftoken,
+            title=get(f"file_title_{j}")[:200] or agenda_import.file_title(ftoken),
+            cases=cases, all_items=bool(get(f"file_all_{j}"))))
+    upload_errors: list[str] = []
+    new = [f for f in form.getlist("papers_multi")  # form parts are Starlette UploadFiles
+           if isinstance(f, StarletteUpload) and f.filename]
+    if len(draft.files) + len(new) > MAX_PAPERS:
+        upload_errors.append(t["err_too_many_files"].format(n=MAX_PAPERS))
+        new = new[:max(0, MAX_PAPERS - len(draft.files))]
+    case_nos = [it.case_no for it in draft.items if not it.leave_out]
+    for f in new:
+        try:
+            saved = await _save_document(f, (".pdf",))
+        except ValueError as e:
+            upload_errors.append(f"{f.filename}: {t[str(e)]}")
+            continue
+        if any(x.token == saved.name for x in draft.files):
+            continue
+        draft.files.append(agenda_import.DraftFile(
+            token=saved.name, title=agenda_import.file_title(saved.name),
+            cases=agenda_import.suggest_items(saved, case_nos)))
+    agenda_import.flag_names(draft)
+    if get("step") != "save" or upload_errors:
+        return _draft_page(request, token, draft, upload_errors,
+                           400 if upload_errors else 200, mode="separate")
+
+    kept = agenda_import.Draft(**{**draft.__dict__,
+                                  "items": [it for it in draft.items if not it.leave_out]})
+    if not _SAFE.match(kept.meeting_id):
+        errors.append(t["err_meeting_id"])
+    raw = None
+    try:
+        raw = agenda_import.to_agenda(kept, None, agenda_import.per_item_attachments(kept))
+    except agenda_import.AgendaImportError as e:
+        errors += [x for x in str(e).splitlines()
+                   if ": choose closed" not in x and ": choose in_scope" not in x]
+    if errors or raw is None:
+        return _draft_page(request, token, draft, errors, 400, mode="separate")
+    return _save_pending(src, kept, raw)

@@ -90,7 +90,9 @@ def why(e: dict, lang: str) -> str:
         parts.append(CATEGORY[lang][e["category"]])
     via = e.get("found_via", "")
     q = e.get("matched_query")
-    if via == "innstilling":
+    if via.startswith("reviewer:"):
+        parts.append(s["reviewer_" + via.split(":", 1)[1]])
+    elif via == "innstilling":
         parts.append(s["innstilling"])
     elif via.startswith("cross_reference_from"):
         parts.append(s["xref"])
@@ -105,15 +107,21 @@ WHY = {
     "nb": {"innstilling": "funnet av koden i innstillingen til vedtak",
            "xref": "dokumentet viser selv hit fra et annet utdrag",
            "search": "treff på søket «{q}»",
-           "near": "fra samme del av dokumentet som et treff på «{q}»"},
+           "near": "fra samme del av dokumentet som et treff på «{q}»",
+           "reviewer_other_hit": "lagt til av saksbehandler fra andre treff",
+           "reviewer_search": "lagt til av saksbehandler fra søk"},
     "nn": {"innstilling": "funne av koden i innstillinga til vedtak",
            "xref": "dokumentet viser sjølv hit frå eit anna utdrag",
            "search": "treff på søket «{q}»",
-           "near": "frå same del av dokumentet som eit treff på «{q}»"},
+           "near": "frå same del av dokumentet som eit treff på «{q}»",
+           "reviewer_other_hit": "lagt til av sakshandsamar frå andre treff",
+           "reviewer_search": "lagt til av sakshandsamar frå søk"},
     "en": {"innstilling": "found by code in the proposed decision",
            "xref": "the document itself refers here from another extract",
            "search": "matched the search «{q}»",
-           "near": "from the same part of the document as a match for «{q}»"},
+           "near": "from the same part of the document as a match for «{q}»",
+           "reviewer_other_hit": "added by the reviewer from other hits",
+           "reviewer_search": "added by the reviewer from search"},
 }
 
 

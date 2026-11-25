@@ -10,6 +10,7 @@ output can be committed even though eval/runs/ is gitignored.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -17,6 +18,7 @@ import typer
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "eval" / "runs"
+sys.path.insert(0, str(ROOT))
 
 app = typer.Typer(add_completion=False)
 
@@ -75,6 +77,21 @@ def summarize_run(run_id: str, results: dict) -> str:
                             if "extracts_checked" in s else None,
                             s.get("llm_calls")]))
         md.append("")
+        rows = [(style, res["aggregate"]["missed_breakdown"]) for style, res in styles.items()
+                if style != "judge" and res.get("aggregate", {}).get("missed_breakdown")]
+        if rows:
+            md += ["**Where the gold passages are for the reviewer** (cumulative tiers, each "
+                   "passage counted once: in the brief → in *other hits* → reachable only by "
+                   "the reviewer's keyword search → unreachable)", "",
+                   "| style | gold | selected | other hits | search only | unreachable "
+                   "| reviewable |",
+                   "|---|---|---|---|---|---|---|"]
+            for style, b in rows:
+                reach = b["selected"] + b["other_hits"] + b["search_only"]
+                md.append(_row([style, b["gold"], b["selected"], b["other_hits"],
+                                b["search_only"], b["unreachable"],
+                                reach / b["gold"] if b["gold"] else None]))
+            md.append("")
         for style, res in styles.items():
             if style == "judge":
                 continue
@@ -99,12 +116,34 @@ def summarize_run(run_id: str, results: dict) -> str:
     return "\n".join(md)
 
 
+def backfill_breakdown(results: dict) -> None:
+    """Runs made before `missed_breakdown` existed: compute it from their run logs if they
+    are still on disk (numbers only). Otherwise the table is left out for that run."""
+    import yaml
+
+    from eval.harness import missed_breakdown
+
+    for styles in results.get("cases", {}).values():
+        for style, res in styles.items():
+            agg = res.get("aggregate") if style != "judge" else None
+            if agg is None or agg.get("missed_breakdown"):
+                continue
+            s = res.get("summary", {})
+            labels = ROOT / "labels" / f"{s.get('meeting_id')}.yaml"
+            try:
+                agg["missed_breakdown"] = missed_breakdown(
+                    s, yaml.safe_load(labels.read_text(encoding="utf-8")))
+            except (OSError, KeyError) as e:
+                typer.echo(f"  no breakdown for {s.get('run_id')} {style}: {e}", err=True)
+
+
 @app.command()
 def main(run_ids: list[str],
          out: Annotated[Path, typer.Option(help="Markdown file to write")]) -> None:
     parts = [HEADER]
     for run_id in run_ids:
         results = json.loads((RUNS / run_id / "results.json").read_text(encoding="utf-8"))
+        backfill_breakdown(results)
         parts.append(summarize_run(run_id, results))
     out.write_text("\n".join(parts), encoding="utf-8")
     typer.echo(f"wrote {out} ({len(run_ids)} runs)")

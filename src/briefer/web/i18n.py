@@ -88,6 +88,35 @@ UI = {
         "printed": "trykt", "open_pdf": "åpne PDF på siden", "table_header": "Tabelloverskrift",
         "page_preview": "Forhåndsvisning av side", "audit": "Logg",
         "no_audit": "Ingen handlinger ennå.", "nothing": "Ingen utdrag.",
+        "pool": {
+            "h": "Det systemet ikke valgte",
+            "intro": "Briefen viser bare det som ble valgt. Her kan du se resten av treffene, "
+                     "søke selv i sakens dokumenter og se hvilke deler av dokumentene som "
+                     "ikke ga treff. Alt du legger til, kopieres ordrett fra kilden og "
+                     "kontrolleres før det kommer med.",
+            "missing": "Denne kjøringen er fra før denne funksjonen fantes. Kjør saken på nytt "
+                       "for å se andre treff og søke i dokumentene.",
+            "other_h": "Andre treff som ikke ble valgt",
+            "other_sub": "funnet av søket, men ikke valgt eller fjernet ved kontroll",
+            "other_none": "Ingen andre treff.",
+            "rank": "Rangering {rank}", "via": {"search": "søketreff", "section": "samme seksjon",
+                                               "neighbour": "naboavsnitt",
+                                               "cross_reference": "kryssreferanse"},
+            "search_h": "Søk i sakens dokumenter",
+            "search_sub": "nøkkelord, ingen KI; søket lagres ikke",
+            "search_ph": "f.eks. økonomi, høring, reguleringsplan",
+            "search_btn": "Søk", "no_results": "Ingen treff på «{q}».",
+            "results": "{n} treff på «{q}»", "in_brief": "allerede i briefen",
+            "also_other": "også blant andre treff",
+            "add": "Legg til", "category": "Kategori",
+            "added_chip": "Lagt til av saksbehandler",
+            "refused": "Utdraget ble ikke lagt til fordi det ikke besto kontrollen:",
+            "cov_h": "Dekning per seksjon",
+            "cov_sub": "hvor søket fant noe, og hvor det ikke fant noe",
+            "cov_section": "Seksjon", "cov_pages": "Sider", "cov_segments": "Avsnitt",
+            "cov_cands": "Treff", "cov_selected": "Valgt", "cov_none": "ingen treff",
+            "cov_own": "denne saken", "no_section": "(uten seksjon)",
+        },
         "lang_names": {"nb": "bokmål", "nn": "nynorsk", "en": "engelsk"},
         # upload
         "valid_h": "Agendaen er gyldig", "saved_as": "Lagret som", "cancel": "Avbryt",
@@ -115,6 +144,24 @@ UI = {
                      "out_of_scope": "Utenfor omfang", "leave_out": "Utelat (fjern raden)"},
         "err_handling": "{case}: velg behandling.",
         "name_flag": "Tittelen kan inneholde et navn eller kontaktopplysninger. Bruk en rolle.",
+        "sep_title": "Agenda og saksdokumenter hver for seg",
+        "sep_lead": "Last opp saklisten alene (PDF/Word). Saksdokumentene legger du til som "
+                    "én eller flere PDF-er i neste steg, og velger hvilke saker de hører til.",
+        "sep_field": "Agenda uten saksdokumenter (.pdf/.docx)",
+        "papers_h": "Saksdokumenter",
+        "papers_lead": "Last opp én eller flere PDF-er (maks {n}). Koden foreslår saker ut fra "
+                       "saksnummeret i filnavnet eller på de første sidene; kontroller og rett "
+                       "valget for hver fil. En fil kan høre til flere saker.",
+        "papers_col_file": "Fil (tittel i briefen)", "papers_col_items": "Hører til",
+        "papers_all": "Alle saker", "papers_remove": "Fjern",
+        "papers_attach": "Last opp og foreslå saker",
+        "papers_no_match": "Fant ikke noe saksnummer – velg saker selv.",
+        "papers_name_flag": "Tittelen kan inneholde et navn eller kontaktinfo – gi filen en "
+                            "annen tittel.",
+        "err_too_many_files": "Høyst {n} saksdokumenter per agenda.",
+        "no_files_h": "Saker uten vedlegg:",
+        "no_files_body": "Disse sakene behandles, men ender som «ingen funn» fordi det ikke er "
+                         "noe å søke i. Du kan likevel starte.",
         "papers_field": "Saksdokumenter (PDF) – valgfritt. Uten disse har sakene ingen vedlegg.",
         "draft_found": "saker funnet",
         "err_size": "Filen er større enn 200 KB.", "err_empty": "Ingen fil ble valgt.",
@@ -238,6 +285,35 @@ UI = {
         "printed": "trykt", "open_pdf": "opne PDF på sida", "table_header": "Tabelloverskrift",
         "page_preview": "Førehandsvising av side", "audit": "Logg",
         "no_audit": "Ingen handlingar enno.", "nothing": "Ingen utdrag.",
+        "pool": {
+            "h": "Det systemet ikkje valde",
+            "intro": "Briefen viser berre det som vart valt. Her kan du sjå resten av treffa, "
+                     "søkje sjølv i dokumenta til saka og sjå kva delar av dokumenta som "
+                     "ikkje gav treff. Alt du legg til, blir kopiert ordrett frå kjelda og "
+                     "kontrollert før det kjem med.",
+            "missing": "Denne køyringa er frå før denne funksjonen fanst. Køyr saka på nytt "
+                       "for å sjå andre treff og søkje i dokumenta.",
+            "other_h": "Andre treff som ikkje vart valde",
+            "other_sub": "funne av søket, men ikkje valde eller fjerna ved kontroll",
+            "other_none": "Ingen andre treff.",
+            "rank": "Rangering {rank}", "via": {"search": "søketreff", "section": "same seksjon",
+                                               "neighbour": "nabo-avsnitt",
+                                               "cross_reference": "kryssreferanse"},
+            "search_h": "Søk i dokumenta til saka",
+            "search_sub": "nøkkelord, ingen KI; søket blir ikkje lagra",
+            "search_ph": "t.d. økonomi, høyring, reguleringsplan",
+            "search_btn": "Søk", "no_results": "Ingen treff på «{q}».",
+            "results": "{n} treff på «{q}»", "in_brief": "allereie i briefen",
+            "also_other": "òg blant andre treff",
+            "add": "Legg til", "category": "Kategori",
+            "added_chip": "Lagt til av sakshandsamar",
+            "refused": "Utdraget vart ikkje lagt til fordi det ikkje bestod kontrollen:",
+            "cov_h": "Dekning per seksjon",
+            "cov_sub": "kvar søket fann noko, og kvar det ikkje fann noko",
+            "cov_section": "Seksjon", "cov_pages": "Sider", "cov_segments": "Avsnitt",
+            "cov_cands": "Treff", "cov_selected": "Valt", "cov_none": "ingen treff",
+            "cov_own": "denne saka", "no_section": "(utan seksjon)",
+        },
         "lang_names": {"nb": "bokmål", "nn": "nynorsk", "en": "engelsk"},
         "valid_h": "Agendaen er gyldig", "saved_as": "Lagra som", "cancel": "Avbryt",
         "start_run": "Start køyring", "meeting_read": "Møtet slik det vart lese",
@@ -264,6 +340,24 @@ UI = {
                      "out_of_scope": "Utanfor omfang", "leave_out": "Utelat (fjern rada)"},
         "err_handling": "{case}: vel handsaming.",
         "name_flag": "Tittelen kan innehalde eit namn eller kontaktopplysningar. Bruk ei rolle.",
+        "sep_title": "Agenda og saksdokument kvar for seg",
+        "sep_lead": "Last opp sakslista åleine (PDF/Word). Saksdokumenta legg du til som "
+                    "éin eller fleire PDF-ar i neste steg, og vel kva saker dei høyrer til.",
+        "sep_field": "Agenda utan saksdokument (.pdf/.docx)",
+        "papers_h": "Saksdokument",
+        "papers_lead": "Last opp éin eller fleire PDF-ar (maks {n}). Koden føreslår saker ut frå "
+                       "saksnummeret i filnamnet eller på dei første sidene; kontroller og rett "
+                       "valet for kvar fil. Ei fil kan høyre til fleire saker.",
+        "papers_col_file": "Fil (tittel i briefen)", "papers_col_items": "Høyrer til",
+        "papers_all": "Alle saker", "papers_remove": "Fjern",
+        "papers_attach": "Last opp og føreslå saker",
+        "papers_no_match": "Fann ikkje noko saksnummer – vel saker sjølv.",
+        "papers_name_flag": "Tittelen kan innehalde eit namn eller kontaktinfo – gi fila ein "
+                            "annan tittel.",
+        "err_too_many_files": "Høgst {n} saksdokument per agenda.",
+        "no_files_h": "Saker utan vedlegg:",
+        "no_files_body": "Desse sakene blir handsama, men endar som «ingen funn» fordi det ikkje "
+                         "er noko å søkje i. Du kan likevel starte.",
         "papers_field": "Saksdokument (PDF) – valfritt. Utan dei har sakene ingen vedlegg.",
         "draft_found": "saker funne",
         "err_size": "Fila er større enn 200 KB.", "err_empty": "Inga fil vart vald.",
@@ -387,6 +481,35 @@ UI = {
         "printed": "printed", "open_pdf": "open PDF at this page", "table_header": "Table header",
         "page_preview": "Preview of page", "audit": "Log",
         "no_audit": "No actions yet.", "nothing": "No extracts.",
+        "pool": {
+            "h": "What the system did not select",
+            "intro": "The brief shows only what was selected. Here you can see the other hits, "
+                     "search the item's documents yourself, and see which parts of the "
+                     "documents had no hits. Anything you add is copied verbatim from the "
+                     "source and checked before it is included.",
+            "missing": "This run predates this feature. Run the item again to see other hits "
+                       "and search the documents.",
+            "other_h": "Other hits that were not selected",
+            "other_sub": "found by the search but not selected, or removed by the checks",
+            "other_none": "No other hits.",
+            "rank": "Rank {rank}", "via": {"search": "search hit", "section": "same section",
+                                          "neighbour": "neighbouring paragraph",
+                                          "cross_reference": "cross-reference"},
+            "search_h": "Search the item's documents",
+            "search_sub": "keywords, no AI; searches are not stored",
+            "search_ph": "e.g. budget, consultation, zoning plan",
+            "search_btn": "Search", "no_results": "No hits for «{q}».",
+            "results": "{n} hits for «{q}»", "in_brief": "already in the brief",
+            "also_other": "also among other hits",
+            "add": "Add", "category": "Category",
+            "added_chip": "Added by the reviewer",
+            "refused": "The extract was not added because it failed the checks:",
+            "cov_h": "Coverage per section",
+            "cov_sub": "where the search found something, and where it found nothing",
+            "cov_section": "Section", "cov_pages": "Pages", "cov_segments": "Paragraphs",
+            "cov_cands": "Hits", "cov_selected": "Selected", "cov_none": "no hits",
+            "cov_own": "this item", "no_section": "(no section)",
+        },
         "lang_names": {"nb": "Bokmål", "nn": "Nynorsk", "en": "English"},
         "valid_h": "The agenda is valid", "saved_as": "Saved as", "cancel": "Cancel",
         "start_run": "Start run", "meeting_read": "The meeting as read",
@@ -415,6 +538,24 @@ UI = {
                      "out_of_scope": "Out of scope", "leave_out": "Leave out (remove row)"},
         "err_handling": "{case}: choose a handling.",
         "name_flag": "The title may contain a name or contact details. Use a role instead.",
+        "sep_title": "Agenda and case papers separately",
+        "sep_lead": "Upload the agenda on its own (PDF/Word). In the next step you add the "
+                    "case papers as one or more PDFs and choose which items they belong to.",
+        "sep_field": "Agenda without case papers (.pdf/.docx)",
+        "papers_h": "Case papers",
+        "papers_lead": "Upload one or more PDFs (max {n}). Code suggests items from the case "
+                       "number in the file name or on the first pages; check and correct the "
+                       "choice for each file. A file can belong to several items.",
+        "papers_col_file": "File (title in the brief)", "papers_col_items": "Belongs to",
+        "papers_all": "All items", "papers_remove": "Remove",
+        "papers_attach": "Upload and suggest items",
+        "papers_no_match": "No case number found – choose the items yourself.",
+        "papers_name_flag": "The title may contain a name or contact details – give the file "
+                            "another title.",
+        "err_too_many_files": "At most {n} case papers per agenda.",
+        "no_files_h": "Items without attachments:",
+        "no_files_body": "These items are processed but will end as \"nothing found\" because "
+                         "there is nothing to search. You can still start.",
         "papers_field": "Case papers (PDF) – optional. Without them the items have no "
                         "attachments.",
         "draft_found": "items found",

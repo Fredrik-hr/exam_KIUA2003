@@ -50,6 +50,15 @@
       <button class="btn primary" type="submit">{{ t.upload_button }}</button>
     </form>
     <p class="small" style="margin:14px 0 0"><a href="/example-agenda.yaml" download>{{ t.example }}</a></p>
+    <hr style="border:0;border-top:1px solid var(--rule);margin:18px 0">
+    <h3 id="up2" style="margin:0 0 8px;font-size:16px">{{ t.sep_title }}</h3>
+    <p class="small" style="margin:0 0 14px;color:var(--fg2)">{{ t.sep_lead }}</p>
+    <form method="post" action="/upload/separate" enctype="multipart/form-data" aria-labelledby="up2" style="display:flex;flex-direction:column;gap:12px">
+      <label class="small" style="font-weight:600">{{ t.sep_field }}
+        <input class="drop" type="file" name="file" accept=".pdf,.docx" required>
+      </label>
+      <button class="btn primary" type="submit">{{ t.upload_button }}</button>
+    </form>
     <p class="tiny muted" style="margin:12px 0 0">{{ t.upload_note }}</p>
   </aside>
 </div>

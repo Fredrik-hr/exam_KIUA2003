@@ -34,7 +34,7 @@
         "section_path": {"type": "array", "items": {"type": "string"}},
         "relevance": {"enum": ["direct", "supporting", "cross_reference"]},
         "found_via": {"type": "string",
-                      "pattern": "^(search|innstilling|cross_reference_from:.+)$"},
+                      "pattern": "^(search|innstilling|cross_reference_from:.+|reviewer:(other_hit|search))$"},
         "note": {"type": "string"},
         "table_header": {"type": ["string", "null"]},
         "category": {"enum": ["decision", "background", "consequences", "assessment", "input",

@@ -92,6 +92,72 @@ def candidate_recall(summary: dict, labels: dict) -> dict:
     return {"found": found, "gold": total, "recall": found / total if total else None}
 
 
+def _fake_extracts(segs: list, url_of: dict[str, str]) -> list[dict]:
+    return [{"segment_id": s.id, "text": s.text, "physical_page": s.page,
+             "source_url": f"{url_of[s.doc_id]}#page={s.page}", "found_via": "search"}
+            for s in segs]
+
+
+def missed_breakdown(summary: dict, labels: dict) -> dict:
+    """Where each gold passage ends up for the reviewer (tutor feedback: missed passages must
+    be reviewable). Tiers are cumulative, so each passage is counted once, in the first tier
+    that reaches it:
+
+    - selected: in the brief as the pipeline produced it;
+    - other_hits: not selected, but among the S7 candidates the review UI lists;
+    - search_only: never retrieved, but in a segment the reviewer's keyword search covers
+      (indexable, non-heading, in the item's own documents);
+    - unreachable: none of the above (heading, personal-data flag, no text layer, a
+      rejected document, or a parsed segment whose text is not found verbatim on its page,
+      which V1 would refuse anyway; on the real meeting, all 12 unreachable passages are
+      of this last kind, 24.11.2026).
+    """
+    from briefer import privacy
+    from briefer.models import ParsedDoc
+
+    docs: dict[str, ParsedDoc] = {}
+    url_of: dict[str, str] = {}
+    for doc_id, d in summary["documents"].items():
+        sha = Path(d["path"]).stem
+        for f in (paths.DERIVED / sha).glob("parsed_v*.json"):
+            pd, _ = privacy.screen(ParsedDoc.model_validate_json(f.read_text(encoding="utf-8")))
+            docs[doc_id] = pd
+            url_of[doc_id] = d["url"]
+    by_id = {s.id: s for pd in docs.values() for s in pd.segments}
+    cands: dict[str, list[str]] = {}
+    with open(Path(summary["out_dir"]) / "run_log.jsonl", encoding="utf-8") as fh:
+        for line in fh:
+            r = json.loads(line)
+            if r["stage"] == "S7" and r["event"] == "candidates":
+                cands[r["case_no"]] = [c["id"] for c in r["candidates"]]
+    tot = {"gold": 0, "selected": 0, "other_hits": 0, "search_only": 0, "unreachable": 0}
+    for case_no in summary["statuses"]:
+        gold = labels["items"].get(case_no, {})
+        if gold.get("expect") != "passages":
+            continue
+        brief = json.loads((Path(summary["out_dir"]) / f"{slug(case_no)}.json"
+                            ).read_text(encoding="utf-8"))
+        att = {a["url"] for a in brief.get("attachments", [])}
+        item_docs = [d for k, d in docs.items() if url_of[k] in att and not d.rejected]
+        tier1 = list(brief["extracts"])
+        seen = {e["segment_id"] for e in tier1}
+        tier2 = tier1 + _fake_extracts(
+            [by_id[i] for i in cands.get(case_no, []) if i in by_id and i not in seen], url_of)
+        seen |= set(cands.get(case_no, []))
+        tier3 = tier2 + _fake_extracts(
+            [s for d in item_docs for s in d.segments
+             if privacy.indexable(s) and s.kind != "heading" and s.id not in seen], url_of)
+        n = [score_item({**brief, "status": "awaiting_review", "extracts": t}, gold)
+             .get("n_found", 0) for t in (tier1, tier2, tier3)]
+        g = len(gold.get("passages", []))
+        tot["gold"] += g
+        tot["selected"] += n[0]
+        tot["other_hits"] += n[1] - n[0]
+        tot["search_only"] += n[2] - n[1]
+        tot["unreachable"] += g - n[2]
+    return tot
+
+
 def _expected_failures() -> list[dict]:
     """Cases whose agenda must be rejected by S0 (rejected input)."""
     out = []
@@ -160,6 +226,7 @@ def main(live: bool = False, case: str | None = None, judge: bool = False,
                 case_res.setdefault("judge", {})[style] = judge_run(Path(summary["out_dir"]))
             agg = aggregate([r for r in rows if r["expect"] != "unlabelled"])
             agg["candidate_recall"] = candidate_recall(summary, labels)["recall"]
+            agg["missed_breakdown"] = missed_breakdown(summary, labels)
             case_res[style] = {"summary": summary, "items": rows, "aggregate": agg}
         results["cases"][agenda_path.parent.name] = case_res
     results["rejected_input"] = _expected_failures()

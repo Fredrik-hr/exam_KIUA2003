@@ -143,3 +143,56 @@ def test_real_fylkesutvalget_matches_agenda():
     assert [(i.case_no, i.title) for i in d.items] == [
         (i["case_no"], i["title"]) for i in want["items"]]
     assert not any(i.name_flags for i in d.items)
+
+
+# --- case papers uploaded separately (second upload position) ---------------------------
+
+def test_suggest_items_from_file_name(tmp_path):
+    pdf = make_pdf(tmp_path / "0123456789ab_PS_13_26_saksframlegg.pdf", [[_line("Tekst")]])
+    assert ai.suggest_items(pdf, ["PS 12/26", "PS 13/26", "PS 113/26"]) == ["PS 13/26"]
+    pdf2 = make_pdf(tmp_path / "sak 12-26 vedlegg.pdf", [[_line("Tekst")]])
+    assert ai.suggest_items(pdf2, ["PS 12/26", "PS 13/26"]) == ["PS 12/26"]
+
+
+def test_suggest_items_from_first_pages_not_neighbours(tmp_path):
+    pdf = make_pdf(tmp_path / "vedlegg.pdf", [
+        [_line("Saksframlegg"), _line("Saksnr. 14/26 Kjøp av eiendom")],
+        [_line("Se også sak 193/26.")]])
+    assert ai.suggest_items(pdf, ["PS 14/26", "PS 93/26", "PS 4/26"]) == ["PS 14/26"]
+    plain = make_pdf(tmp_path / "plan.pdf", [[_line("Ingen saksnummer her")]])
+    assert ai.suggest_items(plain, ["PS 14/26"]) == []
+
+
+def test_file_title_drops_hash_prefix():
+    assert ai.file_title("0123456789ab_Regional_plan_vedlegg_2.pdf") == "Regional plan vedlegg 2"
+
+
+def test_to_agenda_with_files_per_item(saksliste_pdf, tmp_path, monkeypatch):
+    from briefer import paths
+
+    monkeypatch.setattr(paths, "UPLOADS", tmp_path)
+    d = ai.convert(saksliste_pdf)
+    d.items = d.items[:3]
+    _confirm(d)
+    d.files = [ai.DraftFile("aaaaaaaaaaaa_budsjett.pdf", "Budsjett", ["PS 12/26"]),
+               ai.DraftFile("bbbbbbbbbbbb_felles.pdf", "Felles vedlegg", all_items=True),
+               ai.DraftFile("cccccccccccc_to.pdf", "To saker", ["PS 12/26", "PS 13/26"])]
+    raw = ai.to_agenda(d, {"title": "ignored", "url": "local:x.pdf"},
+                       ai.per_item_attachments(d))
+    att = {i["case_no"]: [a["title"] for a in i["attachments"]] for i in raw["items"]}
+    assert att == {"PS 12/26": ["Budsjett", "Felles vedlegg", "To saker"],
+                   "PS 13/26": ["Felles vedlegg", "To saker"],
+                   "RS 4/26": ["Felles vedlegg"]}
+    assert all(a["url"].startswith("local:") and a["url"].endswith(".pdf")
+               for i in raw["items"] for a in i["attachments"])
+
+
+def test_name_in_attachment_title_is_refused(saksliste_pdf):
+    d = ai.convert(saksliste_pdf)
+    d.items = d.items[:1]
+    _confirm(d)
+    d.files = [ai.DraftFile("aaaaaaaaaaaa_x.pdf", "Uttalelse fra Kari Nordmann", ["PS 12/26"])]
+    ai.flag_names(d)
+    assert d.files[0].name_flags
+    with pytest.raises(ai.AgendaImportError, match="attachment title"):
+        ai.to_agenda(d, None, ai.per_item_attachments(d))

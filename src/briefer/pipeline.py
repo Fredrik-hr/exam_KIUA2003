@@ -22,6 +22,7 @@ from . import (
     paths,
     privacy,
     retrieve,
+    review_pool,
     safety,
     understand,
     verify,
@@ -157,6 +158,7 @@ def run(agenda_path: Path, brief_language: str = "nb", style: str = "described",
                             "appendix")})
     src = verify.SourceDocs({k: (docs[k], doc_paths[k]) for k in docs})
     shared = Shared()
+    pool_inputs: dict[str, tuple[set[str], list[dict]]] = {}  # S11, filled per item by S7
 
     def process(g) -> dict:
         item = g.item
@@ -193,6 +195,9 @@ def run(agenda_path: Path, brief_language: str = "nb", style: str = "described",
             rlog("S7", "candidates", item.case_no,
                  candidates=[{"id": c.seg.id, "via": c.via, "score": round(c.score, 4)}
                              for c in cands])
+            pool_inputs[item.case_no] = (doc_ids, [
+                {"id": c.seg.id, "score": c.score, "via": c.via, "query": c.query}
+                for c in cands])
             safety.check_stop()
             if paths.config("llm")["stages"]["S8"].get("strategy", "agent") == "pointwise":
                 res = agent.run_pointwise(item, und, cands, llm, brief_language)
@@ -271,6 +276,18 @@ def run(agenda_path: Path, brief_language: str = "nb", style: str = "described",
                                              encoding="utf-8")
         stem.with_suffix(".md").write_text(assemble.to_markdown(b), encoding="utf-8")
         stem.with_suffix(".html").write_text(assemble.to_html(b), encoding="utf-8")
+    # S11: what the reviewer can inspect beyond the selection (code only, no LLM calls).
+    review_pool.write_docs(out_dir, docs)
+    for b in briefs:
+        if b["case_no"] not in pool_inputs:
+            continue
+        ids, cand = pool_inputs[b["case_no"]]
+        pool = review_pool.build(b["case_no"], ids, docs, cand, b["extracts"])
+        review_pool.pool_path(out_dir, slug(b["case_no"])).write_text(
+            json.dumps(pool, ensure_ascii=False), encoding="utf-8")
+        rlog("S11", "review_pool", b["case_no"], other_hits=len(pool["other_hits"]),
+             sections=len(pool["coverage"]),
+             sections_without_hits=sum(1 for g in pool["coverage"] if not g["candidates"]))
     summary = {
         "run_id": run_id, "meeting_id": meeting.id, "agenda": str(agenda_path), "style": style,
         "brief_language": brief_language, "llm_mode": llm.mode,

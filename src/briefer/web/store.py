@@ -26,9 +26,11 @@ def get_state(brief_key: str, brief: dict) -> dict:
     with closing(_conn()) as c:
         row = c.execute("SELECT state FROM reviews WHERE brief=?", (brief_key,)).fetchone()
     if row:
-        return json.loads(row[0])
+        state = json.loads(row[0])
+        state.setdefault("added", {})  # states saved before reviewer additions existed
+        return state
     return {"order": [e["segment_id"] for e in brief["extracts"]], "removed": [],
-            "organiser_note": "", "language": brief["brief_language"],
+            "organiser_note": "", "language": brief["brief_language"], "added": {},
             "status": brief["status"]}
 
 

@@ -1,3 +1,5 @@
+import json
+
 from eval.summarize import summarize_run
 
 MARKER = "SECRET TEXT p.650"
@@ -31,3 +33,16 @@ def test_no_document_text_leaks():
     md = summarize_run("20261028-000000", RESULTS)
     assert MARKER not in md
     assert "doc:p1:s1" not in md and "doc:p2:s2" not in md
+
+
+def test_reviewability_table():
+    res = json.loads(json.dumps(RESULTS))
+    res["cases"]["meeting"]["described"]["aggregate"]["missed_breakdown"] = {
+        "gold": 40, "selected": 4, "other_hits": 6, "search_only": 25, "unreachable": 5}
+    md = summarize_run("20261028-000000", res)
+    assert "| described | 40 | 4 | 6 | 25 | 5 | 0.88 |" in md
+    assert MARKER not in md
+
+
+def test_no_reviewability_table_without_breakdown():
+    assert "Where the gold passages are" not in summarize_run("20261028-000000", RESULTS)

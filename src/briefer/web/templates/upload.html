@@ -33,6 +33,7 @@ ul.err{margin:0;padding:12px 16px 12px 36px;background:var(--bad-bg);border-radi
 {% elif view == "draft" %}
 <form method="post" action="/upload/draft/{{ token }}" enctype="multipart/form-data">
 <input type="hidden" name="n" value="{{ draft.items | length }}">
+{% if mode == "separate" %}<input type="hidden" name="mode" value="separate">{% endif %}
 <section class="card" aria-labelledby="dh" style="border-color:var(--warn-rule)">
   <h2 id="dh" style="margin:0;font-size:20px">{{ t.draft_h }}</h2>
   <p style="margin:6px 0 0;color:var(--fg2)">{{ t.draft_lead }}</p>
@@ -67,14 +68,14 @@ ul.err{margin:0;padding:12px 16px 12px 36px;background:var(--bad-bg);border-radi
         <td><select name="type_{{ i }}" aria-label="{{ t.col_type }}">{% for ty in types %}<option value="{{ ty }}" {% if ty == it.type %}selected{% endif %}>{{ t.types[ty] }}</option>{% endfor %}</select></td>
         <td style="min-width:260px"><textarea name="title_{{ i }}" aria-label="{{ t.col_title }}" rows="2">{{ it.title }}</textarea>
           {% if it.name_flags %}<div class="flag" role="alert">{{ t.name_flag }}</div>{% endif %}</td>
-        {% if it.closed == true %}{% set h = "closed" %}{% elif it.closed == false and it.in_scope == true %}{% set h = "process" %}{% elif it.closed == false and it.in_scope == false %}{% set h = "out_of_scope" %}{% else %}{% set h = "" %}{% endif %}
+        {% if it.leave_out %}{% set h = "leave_out" %}{% elif it.closed == true %}{% set h = "closed" %}{% elif it.closed == false and it.in_scope == true %}{% set h = "process" %}{% elif it.closed == false and it.in_scope == false %}{% set h = "out_of_scope" %}{% else %}{% set h = "" %}{% endif %}
         <td style="min-width:190px">
           <input type="hidden" name="suggested_closed_{{ i }}" value="{{ '1' if it.suggested_closed else '' }}">
           <select name="handling_{{ i }}" aria-label="{{ t.col_handling }}" required style="width:100%">
             <option value="" {% if not h %}selected{% endif %} disabled>{{ t.h_choose }}</option>
             {% for key in ["process", "closed", "out_of_scope"] %}<option value="{{ key }}" {% if h == key %}selected{% endif %}>{{ t.handling[key] }}</option>{% endfor %}
             <option disabled>──────────</option>
-            <option value="leave_out">{{ t.handling.leave_out }}</option>
+            <option value="leave_out" {% if h == "leave_out" %}selected{% endif %}>{{ t.handling.leave_out }}</option>
           </select>
           {% if it.suggested_closed %}<div class="hint">{{ t.suggested }}: {{ t.handling.closed }}</div>{% endif %}</td>
       </tr>
@@ -82,11 +83,55 @@ ul.err{margin:0;padding:12px 16px 12px 36px;background:var(--bad-bg);border-radi
       </tbody>
     </table>
   </div>
+  {% if mode != "separate" %}
   <div class="actions" style="margin-top:16px;gap:12px">
     <a class="btn" href="/">{{ t.cancel }}</a>
     <button class="btn primary" type="submit">{{ t.draft_save }}</button>
   </div>
+  {% endif %}
 </section>
+
+{% if mode == "separate" %}
+<section class="card" aria-labelledby="dph" style="margin-top:16px">
+  <h2 id="dph" style="margin:0 0 4px;font-size:18px">{{ t.papers_h }}</h2>
+  <p class="small muted" style="margin:0 0 12px">{{ t.papers_lead.format(n=max_papers) }}</p>
+  <input type="hidden" name="n_files" value="{{ draft.files | length }}">
+  {% if draft.files %}
+  <div class="scroll">
+    <table style="min-width:760px">
+      <thead><tr><th>{{ t.papers_col_file }}</th><th>{{ t.papers_col_items }}</th><th></th></tr></thead>
+      <tbody>
+      {% for f in draft.files %}{% set j = loop.index0 %}
+      <tr>
+        <td style="min-width:240px">
+          <input type="hidden" name="file_token_{{ j }}" value="{{ f.token }}">
+          <input type="text" name="file_title_{{ j }}" value="{{ f.title }}" maxlength="200" aria-label="{{ t.papers_col_file }}">
+          {% if f.name_flags %}<div class="flag" role="alert">{{ t.papers_name_flag }}</div>{% endif %}
+        </td>
+        <td class="choice">
+          <label><input type="checkbox" name="file_all_{{ j }}" value="1" {% if f.all_items %}checked{% endif %}> <strong>{{ t.papers_all }}</strong></label>
+          {% for it in draft.items %}{% if not it.leave_out %}
+          <label><input type="checkbox" name="file_case_{{ j }}" value="{{ loop.index0 }}" {% if it.case_no in f.cases %}checked{% endif %}> {{ it.case_no }}</label>
+          {% endif %}{% endfor %}
+          {% if not f.cases and not f.all_items %}<div class="hint">{{ t.papers_no_match }}</div>{% endif %}
+        </td>
+        <td><label class="small"><input type="checkbox" name="file_remove_{{ j }}" value="1"> {{ t.papers_remove }}</label></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <div class="actions" style="margin-top:12px;gap:12px;align-items:center">
+    <input type="file" name="papers_multi" accept=".pdf" multiple aria-label="{{ t.papers_h }}" style="flex:1 1 260px">
+    <button class="btn" type="submit" name="step" value="attach" formnovalidate>{{ t.papers_attach }}</button>
+  </div>
+  <div class="actions" style="margin-top:16px;gap:12px">
+    <a class="btn" href="/">{{ t.cancel }}</a>
+    <button class="btn primary" type="submit" name="step" value="save">{{ t.draft_save }}</button>
+  </div>
+</section>
+{% endif %}
 </form>
 
 {% elif view == "preview" %}
@@ -100,6 +145,12 @@ ul.err{margin:0;padding:12px 16px 12px 36px;background:var(--bad-bg);border-radi
     <form class="inline" method="post" action="/upload/{{ name }}/start"><button class="btn primary">{{ t.start_run }}</button></form>
   </div>
 </section>
+
+{% if no_files %}
+<div class="card small" role="alert" style="margin-top:16px;border-color:var(--warn-rule);background:var(--warn-bg)">
+  <strong>{{ t.no_files_h }}</strong> {{ no_files | join(", ") }}. {{ t.no_files_body }}
+</div>
+{% endif %}
 
 <section class="card" aria-labelledby="mh" style="margin-top:16px">
   <h2 id="mh" style="margin:0 0 12px;font-size:18px">{{ t.meeting_read }}</h2>
