@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver påvirkningene av menneskelige aktiviteter på Oslofjorden.\"\n}", "usage": {"input_tokens": 1376, "output_tokens": 45}}

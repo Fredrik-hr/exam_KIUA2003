@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver fylkesutvalgets rolle i planprosessen.\"\n}", "usage": {"input_tokens": 1266, "output_tokens": 40}}

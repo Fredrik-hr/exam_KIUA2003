@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"input\",\n  \"note\": \"Angir høringsfristen for Fylkeskommunedirektørens innstilling.\"\n}", "usage": {"input_tokens": 1186, "output_tokens": 46}}

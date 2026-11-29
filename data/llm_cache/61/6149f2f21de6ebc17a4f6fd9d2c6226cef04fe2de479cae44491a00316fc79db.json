@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"input\",\n  \"note\": \"Beskriver aktører i planarbeidet og deres rolle.\"\n}", "usage": {"input_tokens": 1307, "output_tokens": 42}}

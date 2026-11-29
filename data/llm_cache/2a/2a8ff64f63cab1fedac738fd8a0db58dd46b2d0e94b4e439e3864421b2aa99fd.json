@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"input\",\n  \"note\": \"Refererer til tiltak mot plastforurensning som er relevant for planens innhold.\"\n}", "usage": {"input_tokens": 1328, "output_tokens": 44}}

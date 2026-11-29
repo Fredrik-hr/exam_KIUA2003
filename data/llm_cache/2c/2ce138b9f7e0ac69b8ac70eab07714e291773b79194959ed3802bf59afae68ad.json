@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Saksliste over header.\"\n}", "usage": {"input_tokens": 1144, "output_tokens": 31}}

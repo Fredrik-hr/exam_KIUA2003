@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Definisjon av Offentleglova for innsyn i dokumenter.\"\n}", "usage": {"input_tokens": 1171, "output_tokens": 41}}

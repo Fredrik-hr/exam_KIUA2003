@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"consequences\",\n  \"note\": \"Gir tidslinje for effekter av tiltak.\"\n}", "usage": {"input_tokens": 1370, "output_tokens": 39}}

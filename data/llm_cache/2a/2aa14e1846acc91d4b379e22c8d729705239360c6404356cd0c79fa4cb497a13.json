@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Fylkesutvalgets vurdering av NOU 2026:4.\"\n}", "usage": {"input_tokens": 1235, "output_tokens": 44}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Fylkesutvalgets innstilling om videre kunnskapsutvikling.\"\n}", "usage": {"input_tokens": 1229, "output_tokens": 43}}

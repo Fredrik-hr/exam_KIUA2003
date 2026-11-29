@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"assessment\",\n  \"note\": \"Gir vurdering av kjernekraft og samfunnsmessige sider.\"\n}", "usage": {"input_tokens": 1526, "output_tokens": 43}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver styringsgruppen og høringen av planprogrammet.\"\n}", "usage": {"input_tokens": 1211, "output_tokens": 41}}

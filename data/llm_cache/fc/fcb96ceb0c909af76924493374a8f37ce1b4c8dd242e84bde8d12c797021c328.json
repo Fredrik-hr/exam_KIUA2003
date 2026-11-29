@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Spiller kjernekraft en rolle i det norske energisystemet?\"\n}", "usage": {"input_tokens": 1401, "output_tokens": 40}}

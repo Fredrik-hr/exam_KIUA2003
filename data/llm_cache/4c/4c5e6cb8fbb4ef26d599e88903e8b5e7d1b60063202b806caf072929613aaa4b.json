@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"assessment\",\n  \"note\": \"Gir innstilling om flaskehalser og utbedringer i nettostruktur.\"\n}", "usage": {"input_tokens": 1299, "output_tokens": 45}}

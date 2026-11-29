@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Refererer til behovet for økt satsing på interkommunalt samarbeid.\"\n}", "usage": {"input_tokens": 1257, "output_tokens": 47}}
