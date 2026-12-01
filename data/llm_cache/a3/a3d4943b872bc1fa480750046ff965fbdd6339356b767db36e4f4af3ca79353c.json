@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Diskuterer etiske sider ikke relevant for høringssvar.\"\n}", "usage": {"input_tokens": 1402, "output_tokens": 40}}

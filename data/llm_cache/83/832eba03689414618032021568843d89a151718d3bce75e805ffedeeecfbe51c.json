@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver påvirkningene på fjorden.\"\n}", "usage": {"input_tokens": 1310, "output_tokens": 36}}

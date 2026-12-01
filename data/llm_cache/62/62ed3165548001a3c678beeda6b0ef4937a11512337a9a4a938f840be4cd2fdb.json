@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Bakgrunn for fylkesfjorden og menneskelig påvirkning.\"\n}", "usage": {"input_tokens": 1416, "output_tokens": 43}}

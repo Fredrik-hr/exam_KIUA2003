@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"assessment\",\n  \"note\": \"Gir bakgrunn til vurderingene.\"\n}", "usage": {"input_tokens": 1144, "output_tokens": 36}}

@@ -1,0 +1,134 @@
+{
+ "note": "Captured 28.11.2026 from `make eval -Case fylkesutvalget_2026-09-29` (titles_only) in replay mode: exact request built by the pipeline, answer recorded by the live model on 24.11.2026 in data/llm_cache/.",
+ "stage": "S6",
+ "item": "PS 93/26",
+ "mode": "replay",
+ "model": "llama3.2:3b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "# Task: understand one agenda item (stage S6)\n\nYou receive ONE agenda item from a Norwegian public meeting: its title, and sometimes a\ndescription and a recommendation (innstilling). Often the title is all there is.\n\nYour job is to help a search engine find every passage in the attached documents that\nthe item is about. You do not answer the item, summarise it, or judge it.\n\nReturn JSON with:\n\n- `topic`: one short sentence in English saying what the item is about.\n- `queries`: 4–8 short keyword search queries (2–6 words each). The attached documents may\n  be written in bokmål, nynorsk or English, so write queries in **all three**:\n  - `nb`: bokmål, `nn`: nynorsk, `en`: English.\n  - Use the technical terms a document on this subject would use, not the agenda's wording only.\n- `synonyms`: alternative terms, abbreviations and spelling variants (e.g. skole/skule,\n  vedtatt/vedteke, shortest path/korteste vei).\n- `key_terms`: names of budget areas, projects, roads, algorithms, laws or programmes the item\n  names or clearly implies.\n- `expected_document_types`: e.g. budget, economic plan, regional plan, textbook chapter.\n\nWhy: agenda titles are short and often use different words from the documents. Searching in\nseveral languages and with domain terms is what lets the next stage find passages spread\nacross distant chapters.\n\nUse the glossary for standard term pairs. Do not invent facts, numbers or document content.\n\n\n# Glossary: bokmål / nynorsk / English\n\n| bokmål | nynorsk | English |\n|---|---|---|\n| budsjett | budsjett | budget |\n| økonomiplan | økonomiplan | economic plan (4-year financial plan) |\n| driftsramme | driftsramme | operating budget frame |\n| driftsbudsjett | driftsbudsjett | operating budget |\n| investering | investering | capital investment |\n| saksframlegg | saksframlegg | case report |\n| innstilling | innstilling | recommendation (proposed resolution) |\n| vedlegg | vedlegg | attachment / appendix |\n| vedtak / vedtatt | vedtak / vedteke | resolution / adopted |\n| skole | skule | school |\n| videregående opplæring | vidaregåande opplæring | upper secondary education |\n| fylkesvei | fylkesveg | county road |\n| kollektivtransport | kollektivtransport | public transport |\n| tannhelse | tannhelse | dental health service |\n| regional plan | regional plan | regional plan |\n| hovedutvalg | hovudutval | standing committee |\n| fylkesting | fylkesting | county council |\n| fylkesutvalg | fylkesutval | county executive committee |\n| tilskudd | tilskot | grant |\n| ikke | ikkje | not |\n| hvordan | korleis | how |\n| hva | kva | what |\n| kapittel | kapittel | chapter |\n| tabell | tabell | table |\n| side | side | page |\n\n## Computer science (test document `algorithms.pdf`)\n\n| bokmål | nynorsk | English |\n|---|---|---|\n| algoritme | algoritme | algorithm |\n| kjøretid | køyretid | running time |\n| asymptotisk | asymptotisk | asymptotic |\n| O-notasjon | O-notasjon | big-O notation |\n| graf / kant / node | graf / kant / node | graph / edge / vertex |\n| korteste vei | kortaste veg | shortest path |\n| negative kantvekter | negative kantvekter | negative edge weights / lengths |\n| negativ sykel | negativ sykel | negative cycle |\n| minimalt spenntre | minimalt spenntre | minimum spanning tree |\n| dynamisk programmering | dynamisk programmering | dynamic programming |\n| redigeringsavstand | redigeringsavstand | edit distance |\n| kryptering | kryptering | encryption / cryptography |\n| offentlig nøkkel | offentleg nøkkel | public key |\n| primtall | primtal | prime number |\n| randomisert | randomisert | randomized |\n| hashing / hashtabell | hashing / hashtabell | hashing / hash table |\n| lineær programmering | lineær programmering | linear programming |\n| brøyting | brøyting | snow clearing / snow ploughing |\n"
+  },
+  {
+   "role": "user",
+   "content": "Agenda item:\nCase number: PS 93/26\nType: case\nTitle: Svar til høring av NOU 2026:4 Kjernekraft i Norge\nAttachments: Møteinnkalling Fylkesutvalget 29.09.2026 (saksdokumenter med vedlegg)\n\nReturn the JSON object now."
+  }
+ ],
+ "schema": {
+  "type": "object",
+  "required": [
+   "topic",
+   "queries",
+   "synonyms",
+   "key_terms",
+   "expected_document_types"
+  ],
+  "properties": {
+   "topic": {
+    "type": "string"
+   },
+   "queries": {
+    "type": "array",
+    "minItems": 1,
+    "maxItems": 12,
+    "items": {
+     "type": "object",
+     "required": [
+      "lang",
+      "text"
+     ],
+     "properties": {
+      "lang": {
+       "enum": [
+        "nb",
+        "nn",
+        "en"
+       ]
+      },
+      "text": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "synonyms": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "key_terms": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   },
+   "expected_document_types": {
+    "type": "array",
+    "items": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ "response": {
+  "topic": "Response to hearing of NOU 2026:4 Nuclear Power in Norway",
+  "queries": [
+   {
+    "lang": "orig",
+    "text": "Svar til høring av NOU 2026:4 Kjernekraft i Norge"
+   },
+   {
+    "lang": "nb",
+    "text": "kjernekraft i Norge"
+   },
+   {
+    "lang": "nn",
+    "text": "kjernekraft i Norge"
+   },
+   {
+    "lang": "en",
+    "text": "nuclear power in Norway"
+   },
+   {
+    "lang": "nb",
+    "text": "høring NOU 2026:4"
+   },
+   {
+    "lang": "nn",
+    "text": "høring NOU 2026:4"
+   },
+   {
+    "lang": "en",
+    "text": "hearing of NOU 2026:4"
+   },
+   {
+    "lang": "nb",
+    "text": "fylkesutvalget"
+   },
+   {
+    "lang": "nn",
+    "text": "fylkesutvalget"
+   },
+   {
+    "lang": "en",
+    "text": "county council"
+   }
+  ],
+  "synonyms": [
+   "svar",
+   "vedlegg",
+   "innstilling"
+  ],
+  "key_terms": [
+   "kjernekraft",
+   "NOU 2026:4",
+   "fylkesutvalget"
+  ],
+  "expected_document_types": [
+   "case report",
+   "budget",
+   "regional plan"
+  ]
+ }
+}

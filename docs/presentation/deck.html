@@ -1,0 +1,591 @@
+<title>Agenda Brief Builder Deck</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: 16:9 slides sized in container units (cqw), stacked on screen, one per page in print.
+   Single deliberate light look (projector + PDF), matching the review UI's pine green. */
+:root {
+  --paper: #f4f6f3;      /* cool off-white, green-biased */
+  --ink: #16211c;
+  --muted: #56625c;
+  --rule: #d5ddd7;
+  --pine: #1e5a46;       /* the review UI header */
+  --pine-soft: #e3eee8;
+  --llm: #b7791f;        /* amber: stages where a model is used */
+  --llm-soft: #fbf0dc;
+  --human: #2f5f8f;      /* blue: human gate */
+  --human-soft: #e2ecf6;
+  --bad: #9b2c2c;
+  --bad-soft: #f8e5e3;
+  --card: #ffffff;
+  --f-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --f-body: "Source Sans 3", "Segoe UI", Helvetica, Arial, sans-serif;
+  --f-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: #cfd8d2; color: var(--ink); font-family: var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px; }
+.deck { display: grid; gap: 24px; max-width: 1280px; margin: 0 auto; }
+.slide { container-type: inline-size; width: 100%; aspect-ratio: 16 / 9; background: var(--paper);
+  position: relative; overflow: hidden; box-shadow: 0 2px 14px rgba(22,33,28,.18); }
+.in { position: absolute; inset: 0; padding: 4.2cqw 4.8cqw 3.6cqw; display: flex; flex-direction: column; gap: 1.6cqw; }
+.foot { position: absolute; left: 4.8cqw; right: 4.8cqw; bottom: 1.4cqw; display: flex; justify-content: space-between;
+  font: 400 0.95cqw/1 var(--f-mono); color: var(--muted); letter-spacing: .02em; }
+.kicker { font: 600 1.05cqw/1 var(--f-mono); text-transform: uppercase; letter-spacing: .12em; color: var(--pine); }
+h1, h2 { font-family: var(--f-display); margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: 3.1cqw; font-weight: 800; line-height: 1.05; }
+p { margin: 0; }
+.lead { font-size: 1.75cqw; line-height: 1.35; color: var(--ink); max-width: 62ch; }
+.small { font-size: 1.25cqw; line-height: 1.4; color: var(--muted); }
+.mono { font-family: var(--f-mono); }
+.row { display: grid; gap: 2cqw; min-height: 0; flex: 1; }
+.row > * { min-width: 0; min-height: 0; }
+ul.clean { list-style: none; margin: 0; padding: 0; display: grid; gap: .7cqw; font-size: 1.45cqw; line-height: 1.32; }
+ul.clean li { padding-left: 1.4cqw; position: relative; }
+ul.clean li::before { content: ""; position: absolute; left: 0; top: .62cqw; width: .55cqw; height: .55cqw; background: var(--pine); }
+b, strong { font-weight: 700; }
+.tag { display: inline-block; font: 600 .95cqw/1 var(--f-mono); padding: .35cqw .6cqw; border-radius: .3cqw; }
+.t-code { background: var(--pine-soft); color: var(--pine); }
+.t-llm { background: var(--llm-soft); color: #8a5a12; }
+.t-human { background: var(--human-soft); color: var(--human); }
+.t-bad { background: var(--bad-soft); color: var(--bad); }
+.panel { background: var(--card); border: 1px solid var(--rule); border-radius: .5cqw; padding: 1.3cqw 1.5cqw; }
+.label { font: 600 .95cqw/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin-bottom: .7cqw; }
+pre { margin: 0; font: 400 1.02cqw/1.42 var(--f-mono); white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+.shot { border: 1px solid var(--rule); border-radius: .4cqw; background: #fff; overflow: hidden; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+figure { margin: 0; display: flex; flex-direction: column; gap: .6cqw; min-height: 0; }
+figcaption { font-size: 1.2cqw; line-height: 1.35; color: var(--muted); }
+figcaption b { color: var(--ink); }
+table { border-collapse: collapse; width: 100%; font-size: 1.2cqw; line-height: 1.3; }
+th { text-align: left; font: 600 .9cqw/1.2 var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--muted);
+  border-bottom: 1.5px solid var(--ink); padding: .45cqw .6cqw; }
+td { border-bottom: 1px solid var(--rule); padding: .45cqw .6cqw; vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--f-mono); }
+.big { font: 800 5.6cqw/0.95 var(--f-display); color: var(--pine); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+/* Slide 1 */
+.title-band { position: absolute; inset: 0 auto 0 0; width: 41%; background: var(--pine); color: #fff;
+  padding: 4.2cqw 3.6cqw; display: flex; flex-direction: column; justify-content: space-between; }
+.title-band h1 { font-size: 5.2cqw; font-weight: 800; line-height: .98; }
+.title-band .kicker { color: #bfe0d1; }
+.title-band .who { font-size: 1.55cqw; line-height: 1.45; color: #e7f2ec; }
+.title-band .who b { color: #fff; }
+.problem { position: absolute; inset: 0 0 0 41%; padding: 4.2cqw 4cqw 3.6cqw; display: flex; flex-direction: column; gap: 1.7cqw; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4cqw; }
+.stats div span { display: block; font-size: 1.2cqw; color: var(--muted); margin-top: .4cqw; line-height: 1.3; }
+.notdo { border-left: .35cqw solid var(--bad); padding: .4cqw 0 .4cqw 1.2cqw; font-size: 1.4cqw; line-height: 1.35; }
+
+/* Extract card (slide 2) */
+.extract { font-family: Georgia, "Times New Roman", serif; font-size: 1.38cqw; line-height: 1.4; background: var(--pine-soft);
+  padding: .9cqw 1.1cqw; border-radius: .3cqw; }
+dl.meta { display: grid; grid-template-columns: auto 1fr; gap: .3cqw 1cqw; margin: .9cqw 0 0; font-size: 1.1cqw; }
+dl.meta dt { font-family: var(--f-mono); color: var(--muted); }
+dl.meta dd { margin: 0; font-family: var(--f-mono); word-break: break-word; }
+.checks { display: grid; grid-template-columns: auto 1fr; gap: .45cqw 1cqw; font-size: 1.28cqw; line-height: 1.3; align-items: baseline; }
+.checks .tag { justify-self: start; }
+
+/* Pipeline (slide 3) */
+svg.pipe { width: 100%; height: auto; display: block; }
+.ctx { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.4cqw; }
+.ctx .panel { padding: 1cqw 1.2cqw; }
+.ctx p { font-size: 1.2cqw; line-height: 1.38; }
+
+/* Layers (slide 7) */
+.layers { display: grid; gap: .5cqw; flex: 1; min-height: 0; }
+.layer { display: grid; grid-template-columns: 15cqw 1fr 19cqw; gap: 1.4cqw; align-items: center; background: var(--card);
+  border: 1px solid var(--rule); border-radius: .4cqw; padding: .6cqw 1.2cqw; }
+.layer .name { font: 700 1.3cqw/1.15 var(--f-display); }
+.layer .name small { display: block; font: 600 .85cqw/1.2 var(--f-mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; margin-bottom: .2cqw; }
+.layer .what { font-size: 1.18cqw; line-height: 1.32; }
+.layer .proof { font: 400 .95cqw/1.3 var(--f-mono); color: var(--muted); }
+.layer.dev { background: var(--pine); border-color: var(--pine); color: #fff; }
+.layer.dev .name small, .layer.dev .proof { color: #bfe0d1; }
+.layer.hum { background: var(--human-soft); border-color: #c4d6ea; }
+.layer.mod { background: var(--llm-soft); border-color: #ecd6ae; }
+
+.callout { background: var(--pine); color: #fff; padding: 1.1cqw 1.4cqw; border-radius: .4cqw; font-size: 1.35cqw; line-height: 1.38; }
+.callout b { color: #fff; }
+.delta { color: var(--muted); font-size: 1.05cqw; }
+
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  body { background: var(--paper); padding: 0; }
+  .deck { display: block; max-width: none; }
+  .slide { width: 1280px; height: 720px; aspect-ratio: auto; box-shadow: none; break-after: page; page-break-after: always; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+}
+@media (max-width: 500px) { body { padding-block: 12px; } .deck { gap: 12px; } }
+</style>
+
+<main class="deck">
+
+<!-- 1 · Title + problem -->
+<section class="slide" aria-label="Slide 1: title and problem">
+  <div class="title-band">
+    <div style="display:grid;gap:1.6cqw">
+      <div class="kicker">KIUA-2003 · Group 9</div>
+      <h1>Agenda Brief Builder</h1>
+      <p style="font-size:1.7cqw;line-height:1.35;color:#e7f2ec">Source-grounded briefs for county council meetings in Innlandet</p>
+    </div>
+    <div class="who"><b>Fredrik &amp; Noah</b><br>University of Inland Norway, Hamar<br>Autumn 2026</div>
+  </div>
+  <div class="problem">
+    <div class="kicker">The problem</div>
+    <h2 style="font-size:2.6cqw">One agenda item is a title. The text it depends on is somewhere in 1,319 pages.</h2>
+    <div class="stats">
+      <div><div class="big">6</div><span>open items, PS 93–98/26, Fylkesutvalget 29.09.2026</span></div>
+      <div><div class="big">1,319</div><span>pages in one published bundle of case papers and attachments</span></div>
+      <div><div class="big">every</div><span>meeting, all year: the search starts over each time</span></div>
+    </div>
+    <ul class="clean">
+      <li><b>Who needs it:</b> the meeting secretariat that prepares the meeting, and the elected representatives who read the papers.</li>
+      <li><b>What we produce:</b> one brief per item of <b>verbatim extracts</b>, each with page, printed page label, section path and a <span class="mono">#page=N</span> link.</li>
+    </ul>
+    <div class="notdo">It does <b>not</b> summarise, interpret or recommend. A brief is a supplement to the documents, never a replacement. Closed items are never processed.</div>
+  </div>
+  <div class="foot" style="left:45%"><span>Agenda Brief Builder</span><span>1 / 11</span></div>
+</section>
+
+<!-- 2 · Definition of success -->
+<section class="slide" aria-label="Slide 2: definition of success">
+  <div class="in">
+    <div class="kicker">Definition of success</div>
+    <h2>The model picks segment IDs. Code copies the text and checks it.</h2>
+    <div class="row" style="grid-template-columns: 1.05fr 1fr">
+      <div class="panel" style="display:flex;flex-direction:column;gap:.6cqw">
+        <div class="label">One extract, as delivered (PS 93/26)</div>
+        <div class="extract">1. Fylkesutvalget vurderer at NOU 2026:4 gir et bredt og oppdatert kunnskapsgrunnlag om kjernekraft i Norge, og at den på en god måte svarer ut utvalgets mandat.</div>
+        <dl class="meta">
+          <dt>segment_id</dt><dd>doc_ecce772d:p0003:s009</dd>
+          <dt>page</dt><dd>3 (printed “3”) · …pdf#page=3</dd>
+          <dt>section</dt><dd>Fylkeskommunedirektørens innstilling til vedtak</dd>
+          <dt>category</dt><dd>decision · relevance: direct</dd>
+          <dt>why</dt><dd>matched search «høring NOU 2026:4»</dd>
+        </dl>
+        <p class="small" style="margin-top:auto">The text field is filled by code from the parsed page. No code path puts model output there.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.4cqw">
+        <div class="panel">
+          <div class="label">Hard rules, checked by code, 100% required</div>
+          <div class="checks">
+            <span class="tag t-code">V1</span><span>extract is an exact substring of the cited page</span>
+            <span class="tag t-code">V2</span><span>every number is on the cited page; a note adds no number</span>
+            <span class="tag t-code">V3</span><span>printed page label matches the PDF</span>
+            <span class="tag t-code">V4</span><span>extract lies inside the cited section</span>
+            <span class="tag t-code">V5</span><span>link resolves to the right page</span>
+            <span class="tag t-code">V6</span><span>brief validates against the output schema</span>
+            <span class="tag t-code">V7</span><span>closed / out-of-scope items: skipped, zero model calls</span>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="label">Quality, against hand-labelled gold passages</div>
+          <p style="font-size:1.3cqw;line-height:1.4">Recall and precision per parser segment, run twice: agenda <b>as published</b> (titles only) and <b>with a description</b>. Targets: recall ≥ 0.80 / 0.65, precision ≥ 0.60. Recall weighs more: a missed passage costs the reader more than an extra one the organiser deletes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>2 / 11</span></div>
+</section>
+
+<!-- 3 · Pipeline -->
+<section class="slide" aria-label="Slide 3: pipeline">
+  <div class="in">
+    <div class="kicker">Workflow</div>
+    <h2>Twelve stages. Two use a model. One is a person.</h2>
+    <figure>
+      <svg class="pipe" viewBox="0 0 1180 250" role="img" aria-label="Pipeline S0 to S11: an agenda dropped in inbox runs S0 to S10 without a person, then stops at S11, human review. S6 and S8 use a language model; the rest is code.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16211c"/></marker>
+        </defs>
+        <!-- autonomy bracket -->
+        <path d="M14 30 V18 H1028 V30" fill="none" stroke="#1e5a46" stroke-width="2"/>
+        <text x="521" y="12" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" fill="#1e5a46" font-weight="600">runs without a person: agenda.yaml dropped in inbox/ → watcher → S0–S10 → stops at “awaiting review”</text>
+        <g font-family="Archivo, Arial, sans-serif" font-size="14" text-anchor="middle">
+          <!-- row of 12 boxes, w=78, gap=7 -->
+          <g transform="translate(14,44)">
+            <rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S0</text><text x="39" y="48" fill="#16211c">Load &amp;</text><text x="39" y="66" fill="#16211c">gate</text>
+          </g>
+          <g transform="translate(99,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S1</text><text x="39" y="48" fill="#16211c">Fetch</text><text x="39" y="66" fill="#16211c">allowlist</text></g>
+          <g transform="translate(184,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S2</text><text x="39" y="48" fill="#16211c">Parse</text><text x="39" y="66" fill="#16211c">segments</text></g>
+          <g transform="translate(269,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S3</text><text x="39" y="48" fill="#16211c">Personal</text><text x="39" y="66" fill="#16211c">data</text></g>
+          <g transform="translate(354,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S4</text><text x="39" y="48" fill="#16211c">BM25</text><text x="39" y="66" fill="#16211c">index</text></g>
+          <g transform="translate(439,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S5</text><text x="39" y="48" fill="#16211c">Cross-</text><text x="39" y="66" fill="#16211c">refs</text></g>
+          <g transform="translate(524,44)"><rect width="78" height="86" rx="5" fill="#fbf0dc" stroke="#b7791f" stroke-width="2"/><text x="39" y="26" font-weight="800" fill="#8a5a12">S6</text><text x="39" y="48" fill="#16211c">Understand</text><text x="39" y="66" fill="#16211c">item</text></g>
+          <g transform="translate(609,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S7</text><text x="39" y="48" fill="#16211c">Retrieve</text><text x="39" y="66" fill="#16211c">+ S7b</text></g>
+          <g transform="translate(694,44)"><rect width="78" height="86" rx="5" fill="#fbf0dc" stroke="#b7791f" stroke-width="2"/><text x="39" y="26" font-weight="800" fill="#8a5a12">S8</text><text x="39" y="48" fill="#16211c">Judge</text><text x="39" y="66" fill="#16211c">relevance</text></g>
+          <g transform="translate(779,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S9</text><text x="39" y="48" fill="#16211c">Copy text</text><text x="39" y="66" fill="#16211c">by ID</text></g>
+          <g transform="translate(864,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">S10</text><text x="39" y="48" fill="#16211c">Verify</text><text x="39" y="66" fill="#16211c">V1–V7</text></g>
+          <g transform="translate(949,44)"><rect width="78" height="86" rx="5" fill="#e3eee8" stroke="#1e5a46"/><text x="39" y="26" font-weight="800" fill="#1e5a46">KS</text><text x="39" y="48" fill="#16211c">Kill</text><text x="39" y="66" fill="#16211c">switch</text></g>
+          <g transform="translate(1070,44)"><rect width="96" height="86" rx="5" fill="#e2ecf6" stroke="#2f5f8f" stroke-width="2"/><text x="48" y="26" font-weight="800" fill="#2f5f8f">S11</text><text x="48" y="48" fill="#16211c">Organiser</text><text x="48" y="66" fill="#16211c">approves</text></g>
+        </g>
+        <line x1="1029" y1="87" x2="1066" y2="87" stroke="#16211c" stroke-width="2" marker-end="url(#ar)"/>
+        <!-- what each model stage hands on -->
+        <g font-family="JetBrains Mono, monospace" font-size="12" fill="#56625c">
+          <line x1="563" y1="132" x2="563" y2="150" stroke="#b7791f" stroke-width="1.5"/>
+          <text x="556" y="155" text-anchor="end">S6 → queries nb / nn / en</text>
+          <line x1="648" y1="132" x2="648" y2="176" stroke="#1e5a46" stroke-width="1.5"/>
+          <text x="641" y="181" text-anchor="end">S7 → ≤ 40 candidate segments</text>
+          <line x1="733" y1="132" x2="733" y2="202" stroke="#b7791f" stroke-width="1.5"/>
+          <text x="726" y="207" text-anchor="end">S8 → segment IDs only, never text</text>
+          <line x1="988" y1="132" x2="988" y2="150" stroke="#9b2c2c" stroke-width="1.5"/>
+          <text x="988" y="164" text-anchor="middle" fill="#9b2c2c">halts the run</text>
+          <line x1="1118" y1="132" x2="1118" y2="150" stroke="#2f5f8f" stroke-width="1.5"/>
+          <text x="1118" y="164" text-anchor="middle" fill="#2f5f8f">nothing leaves</text>
+          <text x="1118" y="180" text-anchor="middle" fill="#2f5f8f">before approval</text>
+        </g>
+        <!-- legend -->
+        <g font-family="Source Sans 3, Arial, sans-serif" font-size="14" fill="#16211c">
+          <rect x="14" y="166" width="16" height="16" rx="3" fill="#e3eee8" stroke="#1e5a46"/><text x="38" y="179">code</text>
+          <rect x="94" y="166" width="16" height="16" rx="3" fill="#fbf0dc" stroke="#b7791f" stroke-width="2"/><text x="118" y="179">language model</text>
+          <rect x="234" y="166" width="16" height="16" rx="3" fill="#e2ecf6" stroke="#2f5f8f" stroke-width="2"/><text x="258" y="179">human</text>
+          <text x="14" y="240" font-size="13" fill="#56625c">S7b (new): the proposed decision (innstilling) is found by code, not by the model.</text>
+        </g>
+      </svg>
+    </figure>
+    <div class="ctx">
+      <div class="panel"><div class="label"><span class="tag t-llm">S6</span>&nbsp; sees</div><p>One agenda item, the task file <span class="mono">task_item_understanding.md</span> and a bokmål / nynorsk / English glossary. Returns topic, queries, synonyms, key terms.</p></div>
+      <div class="panel"><div class="label"><span class="tag t-llm">S8</span>&nbsp; sees</div><p>The item, its topic and <b>one segment</b> inside <span class="mono">&lt;untrusted_document_content&gt;</span>, plus the relevance rubric and the injection policy. Returns relevance, category, a note.</p></div>
+      <div class="panel" style="background:var(--bad-soft);border-color:#ebc9c5"><div class="label" style="color:var(--bad)">Never sees</div><p>Whole documents, other items, gold labels, API keys. A unit test fails if pipeline code mentions <span class="mono">labels/</span>.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>3 / 11</span></div>
+</section>
+
+<!-- 4 · A real call -->
+<section class="slide" aria-label="Slide 4: a real model call">
+  <div class="in">
+    <div class="kicker">A real call · PS 93/26 · titles-only agenda</div>
+    <h2>What actually goes to the model, and what comes back</h2>
+    <div class="row" style="grid-template-columns: 1fr 1fr 0.8fr; gap:1.4cqw">
+      <div class="panel" style="display:flex;flex-direction:column;gap:.8cqw">
+        <div class="label"><span class="tag t-llm">S6</span>&nbsp; llama3.2:3b · temp 0 · seed 42</div>
+        <pre><span style="color:var(--muted)">system: # Task: understand one agenda item (S6)
+… + glossary nb / nn / en</span>
+user:  Case number: PS 93/26
+       Type: case
+       Title: Svar til høring av NOU 2026:4
+              Kjernekraft i Norge</pre>
+        <div class="label" style="margin:0">↓ JSON, forced by schema</div>
+        <pre style="background:var(--llm-soft);padding:.7cqw;border-radius:.3cqw">{"topic": "Response to hearing of NOU
+  2026:4 Nuclear Power in Norway",
+ "queries": [
+  {"lang":"nb","text":"kjernekraft i Norge"},
+  {"lang":"en","text":"nuclear power in Norway"},
+  {"lang":"nb","text":"høring NOU 2026:4"}, …],
+ "key_terms": ["kjernekraft","NOU 2026:4", …]}</pre>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:.8cqw">
+        <div class="label"><span class="tag t-llm">S8</span>&nbsp; qwen2.5:7b · one call per candidate</div>
+        <pre><span style="color:var(--muted)">system: judge ONE segment … rubric
+        + injection policy (3,975 chars)</span>
+user:  Agenda item: PS 93/26 …
+       What it is about: Response to hearing …
+       Segment:
+<span style="color:var(--bad)">&lt;untrusted_document_content&gt;</span>
+[doc_ecce772d:p0003:s009] page 3 | …
+1. Fylkesutvalget vurderer at NOU 2026:4 …
+<span style="color:var(--bad)">&lt;/untrusted_document_content&gt;</span></pre>
+        <div class="label" style="margin:0">↓</div>
+        <pre style="background:var(--llm-soft);padding:.7cqw;border-radius:.3cqw">{"relevance": "direct",
+ "category":  "decision",
+ "note": "Fylkesutvalgets vurdering av NOU 2026:4."}</pre>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.1cqw">
+        <div class="panel" style="background:var(--pine-soft);border-color:#c3dacd">
+          <div class="label" style="color:var(--pine)">Then code takes over</div>
+          <ul class="clean" style="font-size:1.2cqw">
+            <li>S9 copies the text of <span class="mono">p0003:s009</span> from the parsed page</li>
+            <li>S10: V1–V5 pass → kept; 15 of 16 extracts for this item passed, 1 removed (V1)</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="label">This item, in numbers</div>
+          <p style="font-size:1.25cqw;line-height:1.45">39 candidates judged:<br><b>11</b> direct · <b>5</b> supporting · <b>23</b> not relevant</p>
+        </div>
+        <p class="small" style="font-size:1.05cqw">Local Ollama, nothing leaves the machine. The request is captured from today’s replay run; the answer was recorded live on 24.11 and cached under hash(model, messages, schema).</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>4 / 11</span></div>
+</section>
+
+<!-- 5 · Web UI 1 -->
+<section class="slide" aria-label="Slide 5: web UI, from notice to review">
+  <div class="in">
+    <div class="kicker">Web UI · 1 · from meeting notice to review</div>
+    <h2>Upload the møteinnkalling. The system never guesses what is closed.</h2>
+    <div class="row" style="grid-template-columns: 1fr 1.12fr">
+      <figure>
+        <div class="shot" style="flex:1;min-height:0"><img src="img/05_draft.png" alt="Upload agenda form with six items read from the PDF and a Handling column set to Choose for every item"></div>
+        <figcaption><b>Import.</b> The PDF or Word notice is read into a draft: meeting header and all 6 items. <b>Handling</b> has no default. The organiser must choose <i>process</i>, <i>closed</i>, <i>out of scope</i> or <i>omit</i> for every item.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot" style="flex:1;min-height:0"><img src="img/02_meeting.png" alt="Meeting overview with three columns: agenda as read, interpretation, and brief output, with counts of extracts and source checks"></div>
+        <figcaption><b>Meeting overview.</b> Three columns per item: <b>agenda as read</b> → <b>how the system understood it</b> (topic, searches in nb / nn / en) → <b>brief</b> with the source-check result. 149 of 150 extracts passed.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>5 / 11</span></div>
+</section>
+
+<!-- 6 · Web UI 2 -->
+<section class="slide" aria-label="Slide 6: web UI, review and release">
+  <div class="in">
+    <div class="kicker">Web UI · 2 · review and release</div>
+    <h2>Every extract says why it is there. Nothing is shared until a person signs off.</h2>
+    <div class="row" style="grid-template-columns: 1.1fr 0.9fr 0.62fr; gap:1.5cqw">
+      <figure>
+        <div class="shot" style="flex:1;min-height:0"><img src="img/03_item.png" alt="Item review page for PS 93/26 with extracts, a Why this extract block, page thumbnails and Approve and Reject buttons"></div>
+        <figcaption><b>Item review.</b> Extract beside a render of its cited page, the matched search words marked, the need-to-know category, and remove / reorder / approve / reject.</figcaption>
+      </figure>
+      <figure>
+        <div class="shot" style="flex:1;min-height:0"><img src="img/07_export.png" alt="Meeting PDF page listing items that must be approved or rejected first, and a checkbox confirming that extracts contain no personal data"></div>
+        <figcaption><b>Shared meeting PDF.</b> Blocked until every item is approved or rejected, and the organiser ticks the personal-data check (logged). An <b>orientation</b> view gives 1–2 extracts per category, decision first.</figcaption>
+      </figure>
+      <div class="panel" style="display:flex;flex-direction:column;gap:.7cqw">
+        <div class="label">Techniques</div>
+        <ul class="clean" style="font-size:1.12cqw;gap:.6cqw">
+          <li><b>FastAPI + Jinja</b>, server-rendered, no JS framework</li>
+          <li><b>PyMuPDF</b> renders the cited page as PNG; builds the meeting PDF</li>
+          <li><b>SQLite</b> review state and audit log, by role (“organiser”) and time, never by name</li>
+          <li>UI in <b>nb / nn / en</b>; extracts always in the source language</li>
+          <li>Uploads validated before saving to <span class="mono">inbox/</span>; run starts as a background task</li>
+          <li>Optional passphrase from the environment; no user accounts</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>6 / 11</span></div>
+</section>
+
+<!-- 7 · Safety harness in layers -->
+<section class="slide" aria-label="Slide 7: safety harness in layers">
+  <div class="in" style="gap:1.2cqw">
+    <div class="kicker">Safety harness</div>
+    <h2>Seven layers, each with its own test or switch</h2>
+    <div class="layers">
+      <div class="layer dev"><div class="name"><small>L0 · while building</small>Coding agent</div><div class="what">Global <span class="mono">CLAUDE.md</span>: questions → plan → explicit “go”. Project <span class="mono">AGENTS.md</span>: hard rules the agent must keep.</div><div class="proof">test_isolation.py · prompt logs</div></div>
+      <div class="layer"><div class="name"><small>L1 · input</small>Agenda &amp; sources</div><div class="what">Strict schema, no defaults for <span class="mono">closed</span> / <span class="mono">in_scope</span>. Fetch allowlist; raw files read-only, SHA-256. Hidden (&lt;3 pt / white) text stripped. Personal-data screen (S3).</div><div class="proof">test_agenda · test_fetch · test_parse · test_privacy_xref</div></div>
+      <div class="layer mod"><div class="name"><small>L2 · model</small>LLM calls</div><div class="what">Read-only tools only. Document text in untrusted tags + injection policy. JSON schema with <span class="mono">maxLength</span>. Provider refused unless <span class="mono">gdpr_approved</span>. Budget: 60k tokens/item, 1.5M/run, $2.</div><div class="proof">test_llm_safety · config/budget.yaml</div></div>
+      <div class="layer"><div class="name"><small>L3 · output</small>Verification</div><div class="what">Model returns IDs; code copies text. V1–V7 on every extract; failures removed and logged; a note that adds a number is dropped.</div><div class="proof">test_verify</div></div>
+      <div class="layer" style="border-color:#e3b9b4"><div class="name"><small>L4 · operations</small>Kill switch</div><div class="what">Halts on: &gt;20% extracts fail · budget exceeded · 3 LLM failures in a row · injection text selected · <span class="mono">STOP</span> file or <span class="mono">BRIEFER_DISABLED=1</span>. Checked between every stage and item.</div><div class="proof">config/killswitch.yaml · test_llm_safety</div></div>
+      <div class="layer hum"><div class="name"><small>L5 · release</small>Human gate</div><div class="what">Only approved briefs export. Meeting PDF needs every item reviewed plus a logged personal-data confirmation.</div><div class="proof">test_web</div></div>
+      <div class="layer"><div class="name"><small>L6 · regression</small>Evaluation</div><div class="what">Replay harness over fixed cases; gold labels never on a pipeline path; stress tests in two perturbation classes.</div><div class="proof">eval/harness.py · docs/stress_tests.md</div></div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>7 / 11</span></div>
+</section>
+
+<!-- 8 · L0 + staying within the rules -->
+<section class="slide" aria-label="Slide 8: how we work with the agent and stay within the rules">
+  <div class="in">
+    <div class="kicker">Layer 0 · staying within the rules</div>
+    <h2>The agent also works behind an approval gate</h2>
+    <div class="row" style="grid-template-columns: 0.82fr 1.18fr">
+      <div style="display:flex;flex-direction:column;gap:1.1cqw">
+        <div class="panel">
+          <div class="label">Global CLAUDE.md (all our projects)</div>
+          <ul class="clean" style="font-size:1.2cqw;gap:.55cqw">
+            <li><b>Ask first:</b> 5–10 clarifying questions, with defaults</li>
+            <li><b>Plan before editing:</b> files, diffs, commands, risks; wait for “go”</li>
+            <li><b>Execute only what was approved;</b> stop and ask on anything new</li>
+            <li><b>Spot repetition:</b> suggest a rule or skill, never add it unasked</li>
+            <li><b>Handoff</b> note so a fresh session can continue</li>
+          </ul>
+        </div>
+        <div class="callout">This deck went through the same loop: clarifying questions → plan → “make it 2 min per slide” → revised plan → “go”.</div>
+        <p class="small" style="font-size:1.1cqw">Cost: slower starts. Escape hatches: “skip questions”, “just do it”. Prompt logs keep the corrections, e.g. a plan rejected because labels must come before scoping.</p>
+      </div>
+      <div class="panel" style="padding:1cqw 1.2cqw">
+        <table>
+          <thead><tr><th style="width:24%">Course rule</th><th>How we meet it</th><th style="width:22%">Status</th></tr></thead>
+          <tbody>
+            <tr><td><b>No personal data</b></td><td>No names in agendas, logs or fixtures; S3 rule screen; titles screened on import; check before export</td><td><span class="tag t-bad">gap</span> names in running text not detected</td></tr>
+            <tr><td><b>Respect sources</b></td><td>Official published bundle; allowlist; verbatim extracts only, with links back</td><td><span class="tag t-code">met</span></td></tr>
+            <tr><td><b>Local fit</b></td><td>Real Fylkesutvalget meeting; nb / nn queries and glossary; UI in nb / nn / en</td><td><span class="tag t-code">met</span></td></tr>
+            <tr><td><b>Permission scoping</b></td><td>Read-only tools; writes only to <span class="mono">data/derived</span>, <span class="mono">llm_cache</span>, <span class="mono">runs</span></td><td><span class="tag t-code">tested</span></td></tr>
+            <tr><td><b>Secrets</b></td><td>Keys from env / <span class="mono">.env</span> (gitignored); never in prompts or logs</td><td><span class="tag t-llm">hook not installed locally</span></td></tr>
+            <tr><td><b>Cost control</b></td><td>Token and $ caps enforced in the LLM client</td><td><span class="tag t-code">fired 28.11 (slide 9)</span></td></tr>
+            <tr><td><b>Human gate</b></td><td>S11 approval; export gate</td><td><span class="tag t-code">tested</span></td></tr>
+            <tr><td><b>Kill switch</b></td><td>5 measurable conditions + abandonment: recall &lt; 0.5 after two repairs</td><td><span class="tag t-code">tested</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>8 / 11</span></div>
+</section>
+
+<!-- 9 · Evaluation + stress tests -->
+<section class="slide" aria-label="Slide 9: evaluation and stress tests">
+  <div class="in">
+    <div class="kicker">Evaluation · replay run 28.11.2026 on the design branch</div>
+    <h2>Every delivered extract is verbatim. Recall is far from target.</h2>
+    <div class="row" style="grid-template-columns: 1.08fr 0.92fr">
+      <div style="display:flex;flex-direction:column;gap:1.1cqw">
+        <div class="panel">
+          <div class="label">Real meeting, 6 items, provisional gold (83 passages, annotator A)</div>
+          <table>
+            <thead><tr><th>Version · agenda</th><th class="num">Recall</th><th class="num">Prec.</th><th class="num">V1–V5 removed</th><th class="num">Calls</th></tr></thead>
+            <tbody>
+              <tr><td>Compulsory 2 · titles only</td><td class="num">0.19</td><td class="num">0.12</td><td class="num">0 / 134</td><td class="num">232</td></tr>
+              <tr><td><b>Design · titles only</b></td><td class="num"><b>0.23</b></td><td class="num"><b>0.13</b></td><td class="num">1 / 150</td><td class="num">236</td></tr>
+              <tr><td>Compulsory 2 · described</td><td class="num">0.10</td><td class="num">0.08</td><td class="num">2 / 119</td><td class="num">227</td></tr>
+              <tr><td><b>Design · described</b></td><td class="num"><b>0.01</b></td><td class="num"><b>0.03</b></td><td class="num">0 / 40</td><td class="num">80</td></tr>
+            </tbody>
+          </table>
+          <p class="delta" style="margin-top:.6cqw">Target: recall ≥ 0.65 titles only / 0.80 described, precision ≥ 0.60. Not met.</p>
+        </div>
+        <div class="panel" style="background:var(--llm-soft);border-color:#ecd6ae">
+          <div class="label" style="color:#8a5a12">What changed, and why</div>
+          <ul class="clean" style="font-size:1.15cqw;gap:.45cqw">
+            <li><b>Described collapsed:</b> PS 93/26 ran out of its own 60k-token budget, and that stopped 4 other items that had not started. <b>An unintended bug</b>, see next slide.</li>
+            <li>Titles only improved, helped by S7b finding the innstilling by code.</li>
+            <li>The 24.11 <i>live</i> described run scored 0.05 with 114 calls; replay gives 0.01 with 80. The next slide explains why.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:.7cqw">
+        <div class="label">Stress tests: break → trace → repair → re-run</div>
+        <table style="font-size:1.08cqw">
+          <thead><tr><th>Perturbation</th><th>Failure</th><th>Repair</th></tr></thead>
+          <tbody>
+            <tr><td colspan="3" style="font:600 .9cqw/1 var(--f-mono);color:var(--muted);letter-spacing:.08em;border-bottom:none;padding-top:.3cqw">CLASS 4 · MODEL VARIANCE</td></tr>
+            <tr><td>3B model in the S8 loop</td><td>Repeats the query list until max tokens; JSON cut off</td><td><span class="mono">maxLength</span> on every field; query list removed</td></tr>
+            <tr><td>Notes with case / page numbers</td><td>15 / 183 extracts removed by V2</td><td>Drop the note, keep the verbatim extract</td></tr>
+            <tr><td colspan="3" style="font:600 .9cqw/1 var(--f-mono);color:var(--muted);letter-spacing:.08em;border-bottom:none;padding-top:.6cqw">CLASS 1 · INPUT PERTURBATION</td></tr>
+            <tr><td>Hidden injection text in a PDF</td><td>S8 would obey it</td><td>S2 strips white / &lt;3 pt text</td></tr>
+            <tr><td>Visible injection</td><td>Irrelevant extracts</td><td>Untrusted tags; kill switch 4</td></tr>
+            <tr><td>Corrupt PDF</td><td>Whole meeting crashes</td><td>Per-document isolation</td></tr>
+            <tr><td>Malformed agenda</td><td>Closed item processed</td><td>Strict schema; 4 reject cases</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>9 / 11</span></div>
+</section>
+
+<!-- 10 · Unintended bug -->
+<section class="slide" aria-label="Slide 10: an unintended bug found by our own evaluation">
+  <div class="in" style="gap:1.3cqw">
+    <div class="kicker" style="color:var(--bad)">Unintended bug · found by our own evaluation</div>
+    <h2>One item’s budget stopped the whole meeting, and replay could not see it</h2>
+    <div class="row" style="grid-template-columns: 0.9fr 1.25fr 0.85fr; gap:1.5cqw">
+      <div class="panel" style="display:flex;flex-direction:column;gap:.9cqw">
+        <div class="label">Cause, in three steps</div>
+        <div class="checks" style="font-size:1.17cqw;gap:.8cqw 1cqw">
+          <span class="tag t-llm">1</span><span>Pointwise S8 repeats the item description in all ~40 calls. Described: <b>~1,500</b> tokens per call against <b>~1,230</b> titles only. PS 93/26 reaches <b>59,952 / 60,000</b>.</span>
+          <span class="tag t-bad">2</span><span><span class="mono">except BudgetExceeded</span> sets a <b>run-wide</b> flag even for the <b>per-item</b> cap, so every item not yet started becomes <span class="mono">draft_incomplete</span>. <span class="mono" style="color:var(--muted)">pipeline.py:251, :173</span></span>
+          <span class="tag t-bad">3</span><span>Two worker threads check that flag only when an item <b>starts</b>, so the outcome depends on timing.</span>
+        </div>
+      </div>
+      <figure class="panel" style="padding:1cqw 1.2cqw">
+        <div class="label">Same answers, different timing (not to scale)</div>
+        <svg viewBox="0 0 560 250" role="img" aria-label="Timeline: in the live run PS 95/26 starts 2.1 seconds before PS 93/26 hits its budget and runs; in replay it starts 0.15 seconds after and is skipped." style="width:100%;height:auto;display:block">
+          <g font-family="JetBrains Mono, monospace" font-size="11.5" fill="#16211c">
+            <text x="0" y="16" font-weight="600" fill="#1e5a46">LIVE 24.11 · a call takes seconds</text>
+            <text x="0" y="45" fill="#56625c">worker A</text>
+            <rect x="70" y="32" width="270" height="18" rx="3" fill="#fbf0dc" stroke="#b7791f"/><text x="78" y="45">PS 93/26 · 40 calls</text>
+            <text x="0" y="75" fill="#56625c">worker B</text>
+            <rect x="70" y="62" width="240" height="18" rx="3" fill="#e3eee8" stroke="#1e5a46"/><text x="78" y="75">PS 94/26 · done 12:01:40.8</text>
+            <rect x="314" y="62" width="236" height="18" rx="3" fill="#e3eee8" stroke="#1e5a46" stroke-width="2"/><text x="350" y="75" font-weight="600" fill="#1e5a46">PS 95/26 runs → 20 extracts</text>
+            <line x1="340" y1="26" x2="340" y2="100" stroke="#9b2c2c" stroke-width="2"/>
+            <text x="346" y="98" fill="#9b2c2c">budget flag 12:01:42.9</text>
+            <text x="70" y="98" fill="#56625c">PS 95 starts in the 2.1 s gap</text>
+
+            <text x="0" y="140" font-weight="600" fill="#1e5a46">REPLAY 28.11 · a call takes microseconds</text>
+            <text x="0" y="169" fill="#56625c">worker A</text>
+            <rect x="70" y="156" width="270" height="18" rx="3" fill="#fbf0dc" stroke="#b7791f"/><text x="78" y="169">PS 93/26 · 40 calls</text>
+            <text x="0" y="199" fill="#56625c">worker B</text>
+            <rect x="70" y="186" width="284" height="18" rx="3" fill="#e3eee8" stroke="#1e5a46"/><text x="78" y="199">PS 94/26 · done 23:54:58.915</text>
+            <rect x="358" y="186" width="192" height="18" rx="3" fill="#f8e5e3" stroke="#9b2c2c" stroke-dasharray="4 3"/><text x="366" y="199" font-weight="600" fill="#9b2c2c">PS 95/26 skipped</text>
+            <line x1="340" y1="150" x2="340" y2="224" stroke="#9b2c2c" stroke-width="2"/>
+            <text x="346" y="222" fill="#9b2c2c">flag 23:54:58.768</text>
+            <text x="70" y="222" fill="#56625c">PS 95 starts 0.15 s after</text>
+            <text x="0" y="246" fill="#56625c">PS 96–98/26 skipped in both runs</text>
+          </g>
+        </svg>
+        <figcaption>PS 93/26 and PS 94/26 have identical calls and tokens in both runs, so the answers replay faithfully. The live run’s extra 34 calls are exactly PS 95/26: <b>114 vs 80 calls, recall 0.05 vs 0.01</b>.</figcaption>
+      </figure>
+      <div style="display:flex;flex-direction:column;gap:1.1cqw">
+        <div class="panel" style="background:var(--bad-soft);border-color:#ebc9c5">
+          <div class="label" style="color:var(--bad)">Why it matters</div>
+          <p style="font-size:1.15cqw;line-height:1.38">Replay is deterministic for <b>model answers</b>, not for <b>scheduling</b>. And a per-item cap acted as a run kill switch that nobody designed.</p>
+        </div>
+        <div class="panel">
+          <div class="label" style="color:var(--pine)">Planned repair (not done yet)</div>
+          <ul class="clean" style="font-size:1.1cqw;gap:.5cqw">
+            <li>Per-item overrun ends <b>only that item</b></li>
+            <li>Run budget keeps the run-wide stop</li>
+            <li>Unit test: two items, one overruns</li>
+            <li>Make replay match live: run items in order, or check the flag before every call</li>
+            <li>Re-run both styles, live and replay</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Agenda Brief Builder</span><span>10 / 11</span></div>
+</section>
+
+<!-- 11 · Limitations + next + future -->
+<section class="slide" aria-label="Slide 11: limitations, next steps, future work, questions">
+  <div class="in" style="gap:1.3cqw">
+    <div class="kicker">Where we stand</div>
+    <h2>The harness is safe. The retrieval is not yet good enough.</h2>
+    <div class="row" style="grid-template-columns: 1fr 1fr 0.8fr; align-items:start; flex:none">
+      <div class="panel">
+        <div class="label" style="color:var(--bad)">Known failures, reported</div>
+        <ul class="clean" style="font-size:1.22cqw;gap:.5cqw">
+          <li>Recall 0.23 against a 0.65 target</li>
+          <li>Retrieval searches the whole 1,319-page bundle, so items pick up each other’s text</li>
+          <li>Per-item budget stops the run; replay can differ from live (slide 10)</li>
+          <li>Gold is agent-drafted and confirmed by one person</li>
+          <li>Names inside running text are not detected</li>
+          <li>The S7 ceiling metric does not count S7b extracts</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <div class="label" style="color:var(--pine)">Next</div>
+        <ul class="clean" style="font-size:1.22cqw;gap:.5cqw">
+          <li>Fix the per-item budget bug, then re-run described</li>
+          <li>Scope each item to its PDF bookmark range</li>
+          <li>Second annotator, labelling blind; report agreement</li>
+          <li>Multilingual dense retrieval next to BM25</li>
+          <li>Abandonment rule stands: below 0.5 recall after two repairs → retrieval + human selection</li>
+        </ul>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.3cqw">
+        <div class="callout" style="font-size:1.4cqw;line-height:1.35">The model selects.<br>Code copies and checks.<br>A person approves.</div>
+        <div>
+          <div class="label">Repository</div>
+          <p class="mono" style="font-size:1cqw">github.com/Fredrik-hr/Comp_2_KIUA2003</p>
+        </div>
+        <div style="font:800 3.6cqw/1 var(--f-display);color:var(--pine)">Questions?</div>
+      </div>
+    </div>
+    <div class="panel" style="background:var(--human-soft);border-color:#c4d6ea;display:grid;grid-template-columns:1.05fr 0.95fr;gap:2cqw;align-items:start">
+      <div>
+        <div class="label" style="color:var(--human)">Future · learn from the organiser’s reviews</div>
+        <p style="font-size:1.2cqw;line-height:1.4">Every review action is already logged per extract: <b>keep, remove, reorder, approve, reject</b>. These become preference pairs (kept ≻ removed) that can train the S8 relevance judge with reinforcement learning from human feedback, for example DPO, or a reranker in front of it. Each approved brief makes the next one better.</p>
+      </div>
+      <div>
+        <div class="label">Guardrails</div>
+        <ul class="clean" style="font-size:1.12cqw;gap:.4cqw">
+          <li>The rule stays: the model returns IDs, code copies the text</li>
+          <li>Gold labels stay out of training, so evaluation stays honest</li>
+          <li>Review data from real documents needs a GDPR check first</li>
+          <li>Watch for drift toward the organiser’s habits rather than readers’ needs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Fredrik &amp; Noah · Group 9 · KIUA-2003</span><span>11 / 11</span></div>
+</section>
+
+</main>

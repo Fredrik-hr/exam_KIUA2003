@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Bakgrunn for utvalgets oppnevning og mandat.\"\n}", "usage": {"input_tokens": 1503, "output_tokens": 38}}

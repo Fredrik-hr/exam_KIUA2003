@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Fylkeskommunedirektørens innstilling til vedtak.\"\n}", "usage": {"input_tokens": 1317, "output_tokens": 41}}

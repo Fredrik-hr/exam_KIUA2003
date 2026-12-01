@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"cross_reference\",\n  \"category\": \"background\",\n  \"note\": \"Refererer til utvalgets bakgrunn om kjernekraftprogram.\"\n}", "usage": {"input_tokens": 1395, "output_tokens": 40}}

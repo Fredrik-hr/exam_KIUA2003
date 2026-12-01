@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"assessment\",\n  \"note\": \"Diskuterer forskning og teknologiutvikling for kostnadseffektive tiltak.\"\n}", "usage": {"input_tokens": 1390, "output_tokens": 44}}

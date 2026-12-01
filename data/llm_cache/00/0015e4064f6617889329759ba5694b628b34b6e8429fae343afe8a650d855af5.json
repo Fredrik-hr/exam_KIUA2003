@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Definerer regional plan for nettinfrastrukturen og handlingsprogrammet.\"\n}", "usage": {"input_tokens": 1221, "output_tokens": 40}}

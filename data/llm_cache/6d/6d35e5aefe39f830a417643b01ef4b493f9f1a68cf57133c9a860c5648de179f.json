@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Gir bakgrunn til tilstand og påvirkninger i Ytre Oslofjord.\"\n}", "usage": {"input_tokens": 1439, "output_tokens": 45}}

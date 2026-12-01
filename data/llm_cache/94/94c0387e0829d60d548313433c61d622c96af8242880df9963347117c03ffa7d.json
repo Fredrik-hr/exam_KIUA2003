@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"consequences\",\n  \"note\": \"Angir økning i driftsbudsjettet for videregående opplæring.\"\n}", "usage": {"input_tokens": 1205, "output_tokens": 46}}

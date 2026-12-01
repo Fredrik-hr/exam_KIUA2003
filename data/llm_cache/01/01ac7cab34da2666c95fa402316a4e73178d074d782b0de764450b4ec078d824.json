@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"assessment\",\n  \"note\": \"Diskuterer kriterier for kjernekraft, som er relateret til utvalgets vurdering.\"\n}", "usage": {"input_tokens": 1458, "output_tokens": 50}}

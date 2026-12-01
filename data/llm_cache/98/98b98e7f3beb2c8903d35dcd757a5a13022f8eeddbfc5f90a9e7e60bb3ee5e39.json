@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Gir bakgrunn om prioriteter for skulebygg.\"\n}", "usage": {"input_tokens": 1146, "output_tokens": 38}}

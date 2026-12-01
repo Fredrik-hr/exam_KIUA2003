@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Belyser tiltakene i planen for å redusere miljøgifter.\"\n}", "usage": {"input_tokens": 1327, "output_tokens": 44}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Definerer høringen og lovlige grunnlaget.\"\n}", "usage": {"input_tokens": 1311, "output_tokens": 39}}

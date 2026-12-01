@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Gir bakgrunn til prosedyren for planprogrammet.\"\n}", "usage": {"input_tokens": 1184, "output_tokens": 38}}

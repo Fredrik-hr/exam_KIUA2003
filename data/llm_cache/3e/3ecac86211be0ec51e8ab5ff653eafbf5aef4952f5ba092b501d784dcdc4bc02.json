@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Definerer mål- og resultatstyring for fylkeskommunedirektørens innstilling.\"\n}", "usage": {"input_tokens": 1308, "output_tokens": 49}}
