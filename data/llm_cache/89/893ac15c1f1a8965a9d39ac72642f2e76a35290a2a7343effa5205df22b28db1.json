@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver Dijkstra's algoritme og desser i negative kanter.\"\n}", "usage": {"input_tokens": 1222, "output_tokens": 40}}

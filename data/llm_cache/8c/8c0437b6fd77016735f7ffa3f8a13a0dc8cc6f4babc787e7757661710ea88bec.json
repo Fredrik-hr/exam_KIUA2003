@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Gir forklaring om sammenhengen mellom sorting og O-notasjon.\"\n}", "usage": {"input_tokens": 1283, "output_tokens": 42}}

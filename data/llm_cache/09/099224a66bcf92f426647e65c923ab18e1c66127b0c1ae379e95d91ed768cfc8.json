@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Gir bakgrunn til planen som underlag for offentlig ettersyn.\"\n}", "usage": {"input_tokens": 1332, "output_tokens": 43}}

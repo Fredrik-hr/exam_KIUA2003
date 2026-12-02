@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Definerer input og utforing av Bellman-Ford-algoritmen.\"\n}", "usage": {"input_tokens": 1243, "output_tokens": 40}}

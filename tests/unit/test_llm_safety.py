@@ -88,8 +88,22 @@ def test_budget_exceeded_stops_calls(fake):
     c = LLMClient(real_documents=True, mode="live")
     for i in range(2):
         c.complete_json("S6", [{"role": "user", "content": str(i)}], SCHEMA, item="A")
-    with pytest.raises(BudgetExceeded):
+    with pytest.raises(BudgetExceeded) as e:
         c.complete_json("S6", [{"role": "user", "content": "3"}], SCHEMA, item="A")
+    assert e.value.scope == "item"
+    # another item still has its own allowance: the item cap is not a run-wide stop
+    assert c.complete_json("S6", [{"role": "user", "content": "4"}], SCHEMA, item="B")
+
+
+def test_run_budget_has_run_scope(fake):
+    fake.replies = ['{"ok": true}'] * 5
+    c = LLMClient(real_documents=True, mode="live")
+    c.budget = {"per_item_tokens": 10000, "per_run_tokens": 250, "per_run_usd": 1.0}
+    for i in range(2):
+        c.complete_json("S6", [{"role": "user", "content": str(i)}], SCHEMA, item=str(i))
+    with pytest.raises(BudgetExceeded) as e:
+        c.complete_json("S6", [{"role": "user", "content": "x"}], SCHEMA, item="new")
+    assert e.value.scope == "run"
 
 
 def test_kill_switch_conditions(tmp_path, monkeypatch):

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Vedtak om utlegging av planforslag på 1. gangs høring og offentlig ettersyn.\"\n}", "usage": {"input_tokens": 1463, "output_tokens": 52}}

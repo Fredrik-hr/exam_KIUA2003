@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjernen for faktorisering er ikke relevant for randomiserte algoritmer i pensum.\"\n}", "usage": {"input_tokens": 1122, "output_tokens": 46}}

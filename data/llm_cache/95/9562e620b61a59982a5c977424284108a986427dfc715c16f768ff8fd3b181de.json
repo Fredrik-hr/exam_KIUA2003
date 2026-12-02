@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Definerer divide-and-conquer algoritmer som bakgrunn.\"\n}", "usage": {"input_tokens": 1118, "output_tokens": 39}}

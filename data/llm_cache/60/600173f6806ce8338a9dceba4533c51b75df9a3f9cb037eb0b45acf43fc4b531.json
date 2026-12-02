@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjøretid og O-notasjon ikke relatert til oppgave.\"\n}", "usage": {"input_tokens": 1143, "output_tokens": 42}}

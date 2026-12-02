@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Oppgave om metoden, ikke relevant for Bellman-Ford.\"\n}", "usage": {"input_tokens": 1190, "output_tokens": 40}}

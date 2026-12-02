@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Angir forslagsstiller men ikke om saken.\"\n}", "usage": {"input_tokens": 1309, "output_tokens": 37}}

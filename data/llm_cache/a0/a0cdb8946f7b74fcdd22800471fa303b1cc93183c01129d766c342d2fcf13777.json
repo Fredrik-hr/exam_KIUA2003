@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Oppgave om minimumsspanningstrær utenfor tema.\"\n}", "usage": {"input_tokens": 1120, "output_tokens": 39}}

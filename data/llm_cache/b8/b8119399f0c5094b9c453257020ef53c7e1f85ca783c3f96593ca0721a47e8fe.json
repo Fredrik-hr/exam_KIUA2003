@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"input\",\n  \"note\": \"Refererer til oppgave som utdeler forståelse.\"\n}", "usage": {"input_tokens": 1180, "output_tokens": 38}}

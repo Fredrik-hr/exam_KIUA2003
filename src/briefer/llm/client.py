@@ -20,7 +20,12 @@ log = logging.getLogger(__name__)
 
 
 class BudgetExceeded(RuntimeError):
-    pass
+    """`scope` is "item" when only the calling item's cap is spent (other items may go on)
+    and "run" when the run-wide token or cost cap is spent (no item may start)."""
+
+    def __init__(self, msg: str, scope: str = "run"):
+        super().__init__(msg)
+        self.scope = scope
 
 
 class ProviderNotApproved(RuntimeError):
@@ -79,11 +84,13 @@ class LLMClient:
     def _check_budget(self, item: str | None, max_tokens: int) -> None:
         if item and self.tokens_used(item) + max_tokens > self.budget["per_item_tokens"]:
             raise BudgetExceeded(f"item {item} token budget "
-                                 f"({self.budget['per_item_tokens']}) exhausted")
+                                 f"({self.budget['per_item_tokens']}) exhausted", scope="item")
         if self.tokens_used() + max_tokens > self.budget["per_run_tokens"]:
-            raise BudgetExceeded(f"run token budget ({self.budget['per_run_tokens']}) exhausted")
+            raise BudgetExceeded(f"run token budget ({self.budget['per_run_tokens']}) exhausted",
+                                 scope="run")
         if self.cost_usd() > self.budget["per_run_usd"]:
-            raise BudgetExceeded(f"run cost cap (${self.budget['per_run_usd']}) exceeded")
+            raise BudgetExceeded(f"run cost cap (${self.budget['per_run_usd']}) exceeded",
+                                 scope="run")
 
     # -- calling ----------------------------------------------------------------------
     def _stage(self, stage: str) -> tuple[dict, dict]:

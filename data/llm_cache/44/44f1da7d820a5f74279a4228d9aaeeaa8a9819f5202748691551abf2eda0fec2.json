@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Definerer edit distance og forklarer kostnadsforbruket.\"\n}", "usage": {"input_tokens": 1207, "output_tokens": 41}}

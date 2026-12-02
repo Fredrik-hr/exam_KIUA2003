@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"decision\",\n  \"note\": \"Definerer kommunale oppgavefellesskap og deres myndigheter.\"\n}", "usage": {"input_tokens": 1305, "output_tokens": 43}}

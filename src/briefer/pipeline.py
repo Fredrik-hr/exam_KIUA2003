@@ -253,10 +253,14 @@ def run(agenda_path: Path, brief_language: str = "nb", style: str = "described",
             brief.update(status="halted", skip_reason=str(k))
             rlog("KILL", "halted", item.case_no, condition=k.condition, reason=k.reason)
         except BudgetExceeded as b:
-            with shared.lock:
-                shared.budget_hit = str(b)
+            # Only a run-wide cap stops items that have not started yet. An item cap ends this
+            # item alone (it used to set the shared flag, so whether the next item ran depended
+            # on worker timing: 24 Nov live vs 28 Nov replay, docs/stress_tests.md).
+            if b.scope == "run":
+                with shared.lock:
+                    shared.budget_hit = str(b)
             brief.update(status="draft_incomplete", skip_reason=str(b))
-            rlog("BUDGET", "exceeded", item.case_no, reason=str(b))
+            rlog("BUDGET", "exceeded", item.case_no, scope=b.scope, reason=str(b))
         except ProviderNotApproved as p:
             brief.update(status="halted", skip_reason=str(p))
             rlog("GDPR", "refused", item.case_no, reason=str(p))

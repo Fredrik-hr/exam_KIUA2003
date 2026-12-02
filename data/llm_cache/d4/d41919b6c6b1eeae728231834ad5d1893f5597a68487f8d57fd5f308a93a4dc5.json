@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Definerer input og output for shortest path i grafer med negative kanter.\"\n}", "usage": {"input_tokens": 1181, "output_tokens": 40}}

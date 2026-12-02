@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Oppgave om kjøretider og big-O-notasjon, men ikke relevant for møte.\"\n}", "usage": {"input_tokens": 1131, "output_tokens": 46}}

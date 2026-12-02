@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Refererer til divide-and-conquer strategi, ikke randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1150, "output_tokens": 43}}

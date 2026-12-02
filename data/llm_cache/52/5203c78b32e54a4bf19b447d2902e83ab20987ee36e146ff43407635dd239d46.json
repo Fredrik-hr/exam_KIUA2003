@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Definerer subproblemer og forklarer beregning av edit distance.\"\n}", "usage": {"input_tokens": 1280, "output_tokens": 42}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Definerer dynamisk programmering og dag-struktur.\"\n}", "usage": {"input_tokens": 1205, "output_tokens": 36}}

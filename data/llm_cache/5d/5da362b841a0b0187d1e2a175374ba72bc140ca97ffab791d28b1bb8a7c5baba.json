@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Utgave av oppgave uten forklaring.\"\n}", "usage": {"input_tokens": 1158, "output_tokens": 37}}

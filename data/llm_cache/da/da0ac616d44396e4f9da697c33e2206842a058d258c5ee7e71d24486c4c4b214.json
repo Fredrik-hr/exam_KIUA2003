@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjernen om legale mønstre i kolonner har ingenting med redigeringsavstand å gjøre.\"\n}", "usage": {"input_tokens": 1131, "output_tokens": 51}}

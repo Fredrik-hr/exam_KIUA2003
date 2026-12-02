@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"assessment\",\n  \"note\": \"Definisjon av Θ-notasjon som baserer seg på O-notasjon.\"\n}", "usage": {"input_tokens": 1173, "output_tokens": 41}}

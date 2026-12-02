@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"decision\",\n  \"note\": \"Definerer rolle for kommunale oppgavefellesskap og interkommunale politiske råd.\"\n}", "usage": {"input_tokens": 1333, "output_tokens": 49}}

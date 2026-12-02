@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Bilde refererer til subproblemlisten som fylles ut.\"\n}", "usage": {"input_tokens": 1210, "output_tokens": 40}}

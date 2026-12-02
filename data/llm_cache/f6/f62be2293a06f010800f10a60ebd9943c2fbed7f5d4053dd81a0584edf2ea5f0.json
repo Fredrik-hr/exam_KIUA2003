@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"input\",\n  \"note\": \"Gir eksempel på Kruskals algoritme bruke.\"\n}", "usage": {"input_tokens": 1195, "output_tokens": 40}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"assessment\",\n  \"note\": \"Eksempel på negativt vektet cykel oppdaging.\"\n}", "usage": {"input_tokens": 1190, "output_tokens": 41}}

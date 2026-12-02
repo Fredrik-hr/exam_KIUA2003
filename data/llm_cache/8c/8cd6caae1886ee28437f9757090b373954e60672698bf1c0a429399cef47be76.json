@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Bekreftelse av primtallstesting som et eksempel på randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1153, "output_tokens": 49}}

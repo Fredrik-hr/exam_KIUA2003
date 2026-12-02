@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjedeavhengigheter i kursetrinnene ikke relevant for randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1196, "output_tokens": 49}}

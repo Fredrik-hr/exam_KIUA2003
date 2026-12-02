@@ -65,6 +65,26 @@ passages for the snow-clearing reject item. Neither meets §3.4.
   and keeps the verbatim extract. V2 still holds: no number reaches the brief that is not on
   the cited page.
 
+### 4.4 An item's token cap stopped the items after it — found 28.11.2026, repaired 02.12.2026
+
+- **Perturbation:** a longer item description (described agenda) raises the cost of every
+  pointwise S8 call for PS 93/26.
+- **Failure observed:** PS 93/26 reached 59,952 of its 60,000-token item budget. The
+  `BudgetExceeded` handler set the run-wide `shared.budget_hit`, so every item that started
+  later became `draft_incomplete`. Which items started first depended on two worker threads:
+  live 24.11 (PS 95/26 ran, recall 0.05, 114 calls) vs replay 28.11 (it did not, 0.01, 80 calls).
+  See `docs/prompt_logs/2026-11-28-presentation-and-budget-bug.md`.
+- **Propagation:** S8 budget pre-check (item A) → shared flag → start check in
+  `pipeline.process` for items B, C… → `draft_incomplete` with the budget message. Replay
+  reproduces model answers, not thread timing, so live and replay disagreed.
+- **Repair:** `BudgetExceeded` carries `scope` (`"item"` or `"run"`, `llm/client.py`); the
+  pipeline sets the shared flag only for `scope == "run"` (`pipeline.py`).
+- **Regression evidence:** `tests/unit/test_budget_scope.py` (one worker, both item orders: the
+  over-budget item ends `draft_incomplete`, the other reaches `awaiting_review`; a run-scoped
+  stop still halts the item not yet started) and `test_llm_safety.py` (scope on each limit). The
+  two item-order tests fail on the unrepaired pipeline. Evaluation run `20261202-144803` (replay of answers recorded in `20261202-142825`): PS 93/26 stops with item scope, PS 94–98/26 reach review, described recall 0.01 → 0.25, precision 0.03 → 0.16. See
+  `docs/results.md` and the white paper Appendix B.
+
 ---
 
 ## Class 1 — input perturbation

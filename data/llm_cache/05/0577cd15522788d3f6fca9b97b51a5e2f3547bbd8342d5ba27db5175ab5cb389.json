@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Oppgave om metoden for å bevise korrekt funksjon.\"\n}", "usage": {"input_tokens": 1128, "output_tokens": 42}}

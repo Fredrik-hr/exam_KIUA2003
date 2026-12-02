@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Introduksjon til universell hashing.\"\n}", "usage": {"input_tokens": 1149, "output_tokens": 33}}

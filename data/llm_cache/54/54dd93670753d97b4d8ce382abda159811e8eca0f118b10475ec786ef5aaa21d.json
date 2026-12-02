@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjedeavhengigheter og utøvelse av algoritme.\"\n}", "usage": {"input_tokens": 1209, "output_tokens": 43}}

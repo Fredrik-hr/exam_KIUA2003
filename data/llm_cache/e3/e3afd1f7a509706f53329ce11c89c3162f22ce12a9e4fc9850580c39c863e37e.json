@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver den nye kommunedelplanen for E16.\"\n}", "usage": {"input_tokens": 1474, "output_tokens": 38}}

@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"direct\",\n  \"category\": \"background\",\n  \"note\": \"Beskriver RSA-schemat og nøkkelvalg.\"\n}", "usage": {"input_tokens": 1228, "output_tokens": 37}}

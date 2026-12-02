@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Definerer minimumsspenntrær og gir eksempel.\"\n}", "usage": {"input_tokens": 1177, "output_tokens": 40}}

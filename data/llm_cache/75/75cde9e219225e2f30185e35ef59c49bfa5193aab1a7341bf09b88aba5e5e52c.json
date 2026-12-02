@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjernen handler om negative kantlengder, ikke positivt vektede grafer.\"\n}", "usage": {"input_tokens": 1166, "output_tokens": 48}}

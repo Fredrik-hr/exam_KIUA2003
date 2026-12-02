@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Refererer til hashfunksjoner som relaterer til randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1153, "output_tokens": 44}}

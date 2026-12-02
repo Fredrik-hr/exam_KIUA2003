@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"supporting\",\n  \"category\": \"background\",\n  \"note\": \"Refererer til forholdet mellom trær og cut, som er relevant for forståelsen av randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1161, "output_tokens": 52}}

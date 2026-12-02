@@ -22,3 +22,6 @@ STOP
 # textbook used only as a local test document.
 *.pdf
 !tests/cases/**/*.pdf
+
+# Tutor comments (local only)
+comments.txt

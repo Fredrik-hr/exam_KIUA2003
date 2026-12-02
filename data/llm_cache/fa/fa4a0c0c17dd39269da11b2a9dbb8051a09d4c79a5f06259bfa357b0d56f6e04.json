@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Refererer til greedy algoritmer, ikke tilværelse av randomiserte algoritmer.\"\n}", "usage": {"input_tokens": 1137, "output_tokens": 47}}

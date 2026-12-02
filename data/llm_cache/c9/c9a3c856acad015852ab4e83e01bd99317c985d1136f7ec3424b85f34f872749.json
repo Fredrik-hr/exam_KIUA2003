@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Figure unrelated to RSA encryption.\"\n}", "usage": {"input_tokens": 1112, "output_tokens": 31}}

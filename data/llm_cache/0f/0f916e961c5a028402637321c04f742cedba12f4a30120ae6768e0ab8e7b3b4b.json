@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Angir dato for basiskart, ikke relevant for offentlig ettersyn.\"\n}", "usage": {"input_tokens": 1310, "output_tokens": 43}}

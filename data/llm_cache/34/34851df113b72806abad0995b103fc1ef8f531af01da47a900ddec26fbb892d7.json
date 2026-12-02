@@ -1,0 +1,1 @@
+{"stage": "S8", "model": "qwen2.5:7b", "text": "{\n  \"relevance\": \"not_relevant\",\n  \"category\": \"other\",\n  \"note\": \"Kjedestilling om algoritmes funksjon på typiske instanser.\"\n}", "usage": {"input_tokens": 1177, "output_tokens": 44}}
