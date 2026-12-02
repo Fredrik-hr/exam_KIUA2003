@@ -451,7 +451,7 @@
 
 % ===== 00_abstract.tex =====
 \begin{abstract}
-Six open items on a single Innlandet county committee agenda referred to a bundle of 1,319 pages. We built a tool that selects passages for each item, copies them from the source and gives the organiser a page link to check. On the real county meeting the system selected 23\% of the labelled passages from titles alone, against our target of 65\%. A reviewer search, added in response to the Compulsory 2 feedback, makes 71 of the 83 labelled passages reachable from the review screen in both agenda styles. Adding descriptions first appeared to make selection worse (recall .01), because one item's token limit stopped the items that started after it. We traced this to a per-item limit that set a run-wide flag, repaired it and added tests for both worker orders. With the repair, five of six items reach review and recall with descriptions is 25\%. We tested two kinds of fault: changes in the input layout and changes in the model used for relevance decisions. On six synthetic Hamar agendas all 83 selected extracts passed the source checks, although one brief still called a meeting date a decision. The county relevance labels came from a single reviewer working from agent-drafted candidates. The evidence supports using the system to find passages for a reviewer. It does not support relying on it to decide what a councillor can safely leave unread.
+Six open items on a single Innlandet county committee agenda referred to a bundle of 1,319 pages. We built a tool that selects passages for each item, copies them from the source and gives the organiser a page link to check. On the real county meeting the system selected 23\% of the labelled passages from titles alone, against our target of 65\%. A reviewer search, added in response to the Compulsory 2 feedback, makes 71 of the 83 labelled passages reachable from the review screen in both agenda styles. Adding descriptions first appeared to make selection worse (recall .01), because one item's token limit stopped the items that started after it. We traced this to a per-item limit that set a run-wide flag, repaired it and added tests for both worker orders. With the repair, five of six items reach review and recall with descriptions is 25\%. In stress tests on six synthetic Hamar agendas all 83 selected extracts passed the source checks, although one brief still called a meeting date a decision. The county relevance labels came from a single reviewer working from agent-drafted candidates. The evidence supports using the system to find passages for a reviewer. It does not support relying on it to decide what a councillor can safely leave unread.
 \end{abstract}
 
 
@@ -515,7 +515,7 @@ S9--S11 & Copy and verify extracts; write JSON, Markdown and HTML. A person revi
 \end{table}
 
 \subsection{Context engineering and model choice}
-S6 uses local \code{llama3.2:3b} with one item's fields, a task specification and a Bokmål--Nynorsk--English glossary. For PS 93/26, a recorded call pairs a Norwegian nuclear-power consultation title with search terms in Norwegian and English. This helps when an attachment uses a different language from the notice. S8 uses \code{qwen2.5:7b} with the item, its topic, one candidate, a relevance rubric and a policy treating document text as untrusted. The answer gives relevance, category and a short note. The caller already knows which segment it supplied. S8 has no reason to repeat the passage, and S9 copies it by ID. Evaluation labels are available to the scorer only. The repository includes both example calls and an isolation test. The output schema constrains the result, and the brief-style file documents how source text and notes should be presented. Neither is a reason to send a whole PDF in a prompt.
+S6 uses local \code{llama3.2:3b} with one item's fields, a task specification and a Bokmål--Nynorsk--English glossary. For PS 93/26, a recorded call pairs a Norwegian nuclear-power consultation title with search terms in Norwegian and English. This helps when an attachment uses a different language from the notice. S8 uses \code{qwen2.5:7b} with the item, its topic, one candidate, a relevance rubric and a policy treating document text as untrusted. The answer gives relevance, category and a short note. The caller already knows which segment it supplied. S8 has no reason to repeat the passage, and S9 copies it by ID. Evaluation labels are available to the scorer only. The repository includes both example calls and an isolation test.
 
 \subsection{Review tools and differences from Compulsory 2}\label{sec:review}
 \paragraph{Reviewer pool (S11).} After the briefs are written, code (no model call) stores a review pool for each item: the S7 candidates that S8 or verification left out, a BM25 search over the item's own indexable segments, and a coverage list showing, per section, how many segments, candidates and selected extracts it holds \citep{project}. The review screen shows all three. A reviewer adds a passage by choosing its segment, never by typing text. Code copies the segment, runs V1--V5 on the new extract and the schema check on the resulting brief, and refuses the addition with the failing check if either fails. Accepted additions are labelled as added by the case officer and written to the audit log. This is the route that the reachability measure in Section~\ref{sec:criteria} counts. It was the main change made in response to the Compulsory 2 review.
@@ -530,7 +530,7 @@ S6 uses local \code{llama3.2:3b} with one item's fields, a task specification an
 The evaluation harness runs each labelled agenda twice: once with descriptions where available and once using only titles. Table~\ref{tab:testset} lists the cases. We report micro averages (Section~\ref{sec:criteria}). Items expected to be skipped or to yield \emph{nothing found} have separate status checks, and the four malformed agendas must be refused by S0 \citep{metrics}. The Hamar agendas are not labelled and serve only the stress tests in Section~\ref{sec:stress}.
 \begin{table}[h]
 \caption{Evaluation test set. ``Gold'' counts labelled passages. All labels are provisional (one annotator).}\label{tab:testset}
-\centering\small\begin{tabular}{@{}lllr@{}}\toprule
+\centering\small\begin{tabular}{@{}p{.22\linewidth}p{.2\linewidth}p{.44\linewidth}r@{}}\toprule
 Case & Kind & What it checks & Gold\\\midrule
 County meeting, 29 Sep 2026 & Typical (real) & Six case items sharing one 1,319-page bundle & 83\\
 Textbook agenda & Typical and boundary (synthetic) & 11 items: 3 to skip, 2 with no relevant passage & 47\\
@@ -555,7 +555,7 @@ Version & Agenda & Recall & Precision & Extracts removed / checked & Calls\\\mid
 \end{tabular}
 \end{table}
 
-The October described run found eight of 83 passages. On the nuclear-power case the labelled water-environment topic had one hit among eight passages and land use had none among 15. A paragraph can have more than one topic, so those counts should not be added together. It found all five donation passages, yet none of the nine labelled for the inter-municipal cooperation case. Even keeping every candidate returned by S7 would have given the described run recall of only .10. The donation brief also included a timeline from the power-grid plan. Reading the correct words from the wrong case is one reason a low error count in the verification column can accompany poor recall. The November titles-only gain is consistent with adding the decision finder, but the runs changed in other respects and do not isolate its effect. The 28 November drop with descriptions came from the budget fault in Section~\ref{sec:variance}. After its repair, descriptions give slightly higher recall and precision than titles alone (.25 and .16 against .23 and .13). Both remain far below the targets.
+The October described run found eight of 83 passages, and even keeping every S7 candidate would have given recall of only .10. The donation brief also included a timeline from the power-grid plan. Reading the correct words from the wrong case is one reason a low error count in the verification column can accompany poor recall. The November titles-only gain is consistent with adding the decision finder, but the runs changed in other respects and do not isolate its effect. The 28 November drop with descriptions came from the budget fault in Section~\ref{sec:variance}. After its repair, descriptions give slightly higher recall and precision than titles alone (.25 and .16 against .23 and .13). Both remain far below the targets.
 
 \paragraph{How much confidence the labels support.}
 The real-meeting labels were drafted with a coding assistant and confirmed by one team member. Of 52 candidate passages for PS 93/26, the reviewer kept 40. The agreed focus was effects on nature, so wording that addressed the broader consultation could still fall outside those labels. That one item accounts for nearly half the meeting's gold. Unlabelled material may be useful, and agreeing with an agent's proposal does not measure independent agreement. We cannot give an inter-annotator score. For the synthetic textbook agenda, the default models recover 23 of 47 labelled passages with descriptions (.49 recall, .19 precision in the submitted run, .20 in October). Those labels had not received the same human review \citep{baseline}.
@@ -582,7 +582,7 @@ The optional judge checks a note for faithfulness and scores usefulness from 1 t
 The default relevance model can classify one supplied candidate. The alternative agent strategy exposes bounded search and reading tools. Neither has a shell, a file-writing tool or an export action. Application code does have filesystem access: it reads the inbox, configuration, context and raw inputs; writes parsed artifacts, model recordings and runs; and stores review actions in SQLite. Uploaded files and pending agendas have their own locations. The fetcher restricts remote PDFs to configured HTTPS sources and stores them by content hash. Local inputs are intended for trusted fixtures, and the configured roots include the project root. These application conventions and the test that keeps labels out of pipeline code are not an operating-system sandbox. An installation for multiple users would need separate service permissions and verified local path boundaries.
 
 \paragraph{Secrets management.}
-The default models run under local Ollama. Other adapters read keys from the environment, the example configuration names variables and \code{.env} is gitignored. A provider not approved in the configuration is refused for real documents. The repository records a secret-scanning hook as configured, not verified as installed on the development machine. A generated answer can contain information from the prompt, so caches and logs still require review before sharing. \paragraph{Data protection.} Synthetic inputs and documents screened \emph{before} ingestion are the defensible choices for the course's no-personal-data rule \citep{course}. S3 can exclude recognised contact details and signature blocks. It misses names in running prose and runs after the raw PDF has already been stored. Public availability or approval at export cannot undo prior collection.
+The default models run under local Ollama. Other adapters read keys from the environment, the example configuration names variables and \code{.env} is gitignored. A provider not approved in the configuration is refused for real documents. The repository records a secret-scanning hook as configured, not verified as installed on the development machine. \paragraph{Data protection.} Synthetic inputs and documents screened \emph{before} ingestion are the defensible choices for the course's no-personal-data rule \citep{course}. S3 can exclude recognised contact details and signature blocks. It misses names in running prose and runs after the raw PDF has already been stored.
 
 \paragraph{Cost control.}
 The client estimates the prompt size and reserves room for a reply when checking limits: 60,000 tokens per item, 1.5 million per run and a configured US\$2 run cap. The two kinds of limit have different scopes. An exhausted item limit ends that item as \code{draft\_incomplete}, while an exhausted run limit also stops every item that has not yet started. Before the repair in Section~\ref{sec:variance} both set the run-wide stop. Cost accounting excludes cached replies. Local Ollama is configured at zero monetary cost, though inference still takes time. Checks on estimated input and recorded past cost are not proof of a strict cap on a future paid invoice.
@@ -602,17 +602,7 @@ We chose input perturbation and model variance because a well-formed brief can f
 \paragraph{Repeated queries exhausted the reply.}
 With the 3B model in the S8 tool loop, a list of search queries in the prompt prompted the model to repeat that list in a proposed search. The reply hit the 1,200-token limit before the JSON string closed. Validation and a retry still failed, and PS 3/26 and PS 4/26 ended as incomplete drafts. The repair removed the repeated list from the prompt and bounded free-text fields in the response schema. Later comparison runs did not record the truncated-string failure. That repaired an output-format error. The same small model could still miss relevant candidates or keep too many.
 
-\begin{table}[h]
-\caption{Model and selection strategy on the described textbook agenda after section expansion. The candidate recall is .53 in each row, and all use the same S6 model \citep{stress}.}\label{tab:swap}
-\centering\small\begin{tabular}{@{}llrrr@{}}\toprule
-S8 model & Strategy & Recall & Precision & Correct no-passage cases\\\midrule
-Llama 3.2 3B & Tool loop & .02 & .20 & 2/2\\
-Llama 3.2 3B & One candidate per call & .51 & .15 & 1/2\\
-Qwen 2.5 7B & Tool loop & .23 & .36 & 2/2\\
-Qwen 2.5 7B & One candidate per call & .49 & .20 & 2/2\\\bottomrule
-\end{tabular}\end{table}
-
-The default became Qwen with one candidate per call: it recovered more of the labelled passages than its tool loop and correctly rejected both no-passage cases on this run. It cost 276 calls and 409 seconds, against 14 calls and 59 seconds for the Qwen loop. Neither option reached the precision target. Switching models alone would not recover passages missing from the candidate list.
+A comparison of two models and two selection strategies on the textbook agenda (Appendix~\ref{app:tables}, Table~\ref{tab:swap}) set the default to Qwen with one candidate per call: it recovered more of the labelled passages than its tool loop and correctly rejected both no-passage cases on this run. It cost 276 calls and 409 seconds, against 14 calls and 59 seconds for the Qwen loop. Neither option reached the precision target. Switching models alone would not recover passages missing from the candidate list.
 
 \paragraph{A bad note cost a good quotation.}
 In an early pointwise run, the number check removed 15 of 183 extracts because the model added numbers to their notes. The rubric now discourages numbers absent from the extract. If the note is the only failure, S10 deletes it and checks the quotation again. The Hamar resident-services case exposed the same fault after repair: the note added 206 and 27. This time the quotation survived and the note did not. That is evidence for the repair even though the model still made the mistake.
@@ -627,20 +617,7 @@ The six original Hamar notices had timetables, case headings and proposed decisi
 
 The repair changed the \emph{fixtures}. It put an explicit case list on pages 2--3, used supported case numbers, placed each case number at the end of its case-paper heading and bounded the proposal before the body text. Labelled paragraphs preserved the information previously in tables. All 188 cases then imported from both formats, and the deterministic finder recovered the exact proposal for every case in both PDF versions. The 622 compatibility assertions all passed. The two forms share pages, so these are repeated checks of the same material, not independent meetings. No application change made the old layouts readable \citep{hamarfix}.
 
-\begin{table}[h]
-\caption{Revised Hamar documents: fresh local inference on 26 November, one substantive case per agenda. Each run also included three procedural items.}\label{tab:hamar}
-\centering\small\begin{tabular}{@{}lrrr@{}}\toprule
-Synthetic agenda & Case & Model calls & Verified extracts\\\midrule
-Digital preparedness & PS 106/27 & 19 & 11\\
-Resident services & PS 206/27 & 20 & 16\\
-Welfare technology & PS 306/27 & 28 & 12\\
-School technology & PS 406/27 & 26 & 12\\
-Smart municipal buildings & PS 506/27 & 27 & 12\\
-AI in the council & PS 6/26 & 27 & 20\\\midrule
-Total & 6 cases & 147 & 83\\\bottomrule
-\end{tabular}\end{table}
-
-All six briefs reached review, all 18 procedural items were skipped, and the six runs took 26.2 minutes on CPU with already parsed PDFs (219,592 tokens). All 83 extracts passed V1--V5. The AI agenda nevertheless put a meeting date under “decision”, although the actual proposal was also present. The six matching replays reproduced those outputs. There is no human-labelled Hamar gold and no live run of all 188 items. Prior full-agenda replay attempts lacking the new S6 recordings produced incomplete drafts. Neither result supports a completeness claim \citep{hamarlive}.
+With the revised fixtures, one substantive case per agenda was run with fresh local inference on 26 November (Appendix~\ref{app:tables}, Table~\ref{tab:hamar}). All six briefs reached review, all 18 procedural items were skipped, and the six runs made 147 model calls in 26.2 minutes on CPU with already parsed PDFs (219,592 tokens). All 83 extracts passed V1--V5. The AI agenda nevertheless put a meeting date under “decision”, although the actual proposal was also present. The six matching replays reproduced those outputs. There is no human-labelled Hamar gold and no live run of all 188 items. Prior full-agenda replay attempts lacking the new S6 recordings produced incomplete drafts. Neither result supports a completeness claim \citep{hamarlive}.
 
 \paragraph{Faults the existing guards absorbed.}
 In the December replay the Nynorsk budget yielded four pages, one unsearchable page and 73 hidden characters removed at parsing. A different fixture had three of five segments flagged for personal data and was held, a corrupt PDF produced no pages and an off-list URL was refused. Each of those last three items returned no passages, while the budget case still returned a draft. S0 rejected all four malformed YAML inputs. The whitespace and tiny-text filters do not make visible source text trustworthy. That text still reaches the model as data. If it selects an injection-flagged segment, the stop rule applies. The unit tests exercise that condition. The new run does not establish that the flagger recognises every hostile instruction.
@@ -648,7 +625,7 @@ In the December replay the Nynorsk budget yielded four pages, one unsearchable p
 \paragraph{Summary.} Table~\ref{tab:failures} collects the failures in this section with the stage where each began and the evidence that the repair holds.
 \begin{table}[h]
 \caption{Observed failures, where they began, and repair evidence. Class 1: input perturbation. Class 4: model variance.}\label{tab:failures}
-\centering\small\begin{tabular}{@{}p{.25\linewidth}cp{.17\linewidth}p{.22\linewidth}p{.24\linewidth}@{}}\toprule
+\centering\footnotesize\begin{tabular}{@{}p{.25\linewidth}cp{.15\linewidth}p{.21\linewidth}p{.23\linewidth}@{}}\toprule
 Failure & Class & Began in & Repair & Evidence\\\midrule
 Query list repeated until reply truncated & 4 & S8 prompt & List removed, \code{maxLength} on free text & No truncation in later comparison runs\\
 Unsupported number in note removed a valid quote & 4 & S8 note, caught by V2 & Drop the note only, recheck quote & Hamar PS 206/27 kept its quote\\
@@ -665,14 +642,12 @@ The original specification asked for “every relevant passage.” The nuclear-p
 
 An organiser can recognise a meeting date as a poor answer to “what are we being asked to decide?” even when the date is copied correctly. Deleting that date is useful, but it does not reveal which passages never entered the review screen. The Compulsory 2 review made the same point, and we would now specify recovery of omissions as a task of its own from the start rather than add it late. The reviewer pool does this, and reachability counts what it makes available. Table~\ref{tab:reach} also shows its limit. Most reachable passages sit behind a keyword search the reviewer has to think of, so reachability is an upper bound on what review recovers. We have no measurement of what organisers actually find with it, and that would be the next human test.
 
-We would also specify the scope of every stop condition in its test. The budget check asked the right question for PS 93/26: could it afford another call? The handler answered a different question for PS 95/26: could \emph{any} item proceed? Reading per-item timestamps changed our interpretation. Replaying a model response is useful evidence about that call, but two workers can still make different decisions about starting the next case. An acceptance test should name which items must finish under both worker orders, not merely assert that a budget exception occurred.
+We would also specify the scope of every stop condition in its test. The budget check asked whether one item could afford another call, while its handler answered whether \emph{any} item could proceed. An acceptance test should name which items must finish under both worker orders, not merely assert that a budget exception occurred.
 
 
 % ===== 08_next.tex =====
 \section{Limitations and next steps}\label{sec:next}
-The first release criterion is that the original halted status must prevent export regardless of later review edits. This is still open. The budget-scope tests proposed in the presentation are now in place (Section~\ref{sec:variance}), and the labelled evaluation has been repeated in both agenda styles with all source PDFs present (Appendix~\ref{app:raw}).
-
-For retrieval, test item-level bookmark scoping against the existing whole-bundle baseline. Preserve cross-references that genuinely leave the item and count the relevant passages lost as well as those gained. Compare that one change before adding multilingual embeddings. A second independently annotated meeting would help distinguish a useful gain from a better fit to the six cases already studied. Source files must be cleared for this use before ingestion, and any fresh paid or hosted model needs a separate provider decision.
+The first release criterion is that the original halted status must prevent export regardless of later review edits. This is still open. The budget-scope tests proposed in the presentation are now in place (Section~\ref{sec:variance}), and the labelled evaluation has been repeated in both agenda styles with all source PDFs present (Appendix~\ref{app:raw}). For retrieval, test item-level bookmark scoping against the existing whole-bundle baseline. Preserve cross-references that genuinely leave the item and count the relevant passages lost as well as those gained. Compare that one change before adding multilingual embeddings. A second independently annotated meeting would help distinguish a useful gain from a better fit to the six cases already studied. Source files must be cleared for this use before ingestion, and any fresh paid or hosted model needs a separate provider decision.
 
 The abandonment criterion in Section~\ref{sec:safe} governs what happens next. Recall is below its .50 line, so the next retrieval change must be measured on a live run. If that iteration also leaves recall below .50, autonomous selection should give way to search results for manual selection. On the present evidence, use the briefs as a way into the source papers and keep distribution under direct supervision.
 
@@ -1025,6 +1000,33 @@ The team met nine times. Each record gives the date, the topic and, where the re
 \subsection*{Record 9. 2 December 2026: the white paper before submission}
 \textbf{Topic.} Review of the white paper before submission.
 \textbf{Decisions.} Repair the budget fault and rerun the evaluation with all three labelled cases before submitting. Count the budget repair as the first repair iteration under the abandonment criterion (Section~\ref{sec:safe}). Respond to the Compulsory 2 feedback in the paper, since no feedback was received on the video presentation. Submit from branch \code{exam-submission} with the tag \code{exam}.
+
+% ===== 12_supplementary_tables.tex =====
+\section{Supplementary stress-test tables}\label{app:tables}
+Table~\ref{tab:swap} supports Section~\ref{sec:variance} and Table~\ref{tab:hamar} supports Section~\ref{sec:stress}.
+
+\begin{table}[H]
+\caption{Model and selection strategy on the described textbook agenda after section expansion. The candidate recall is .53 in each row, and all use the same S6 model \citep{stress}.}\label{tab:swap}
+\centering\small\begin{tabular}{@{}llrrr@{}}\toprule
+S8 model & Strategy & Recall & Precision & Correct no-passage cases\\\midrule
+Llama 3.2 3B & Tool loop & .02 & .20 & 2/2\\
+Llama 3.2 3B & One candidate per call & .51 & .15 & 1/2\\
+Qwen 2.5 7B & Tool loop & .23 & .36 & 2/2\\
+Qwen 2.5 7B & One candidate per call & .49 & .20 & 2/2\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{table}[H]
+\caption{Revised Hamar documents: fresh local inference on 26 November, one substantive case per agenda. Each run also included three procedural items.}\label{tab:hamar}
+\centering\small\begin{tabular}{@{}lrrr@{}}\toprule
+Synthetic agenda & Case & Model calls & Verified extracts\\\midrule
+Digital preparedness & PS 106/27 & 19 & 11\\
+Resident services & PS 206/27 & 20 & 16\\
+Welfare technology & PS 306/27 & 28 & 12\\
+School technology & PS 406/27 & 26 & 12\\
+Smart municipal buildings & PS 506/27 & 27 & 12\\
+AI in the council & PS 6/26 & 27 & 20\\\midrule
+Total & 6 cases & 147 & 83\\\bottomrule
+\end{tabular}\end{table}
 
 \end{document}
 
