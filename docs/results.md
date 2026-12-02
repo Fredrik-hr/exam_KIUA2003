@@ -310,3 +310,147 @@ LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=l
 | Vannmiljø og kjølevann | 1/8 |
 
 Rejected input (S0): missing_closed.yaml ✓, name_field.yaml ✓, not_yaml.yaml ✓, wrong_types.yaml ✓
+
+## Run `20261202-144803`
+
+LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b (pointwise), judge=llama3.2:3b
+
+### algorithms_synthetic
+
+| style | items | gold | found | selected | recall micro | recall macro | precision micro | F1 | S7 ceiling | skips | rejects | V1–V5 removed | LLM calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| described | 11 | 47 | 23 | 111 | 0.49 | 0.52 | 0.19 | 0.27 | 0.53 | 3/3 | 2/2 | 0/111 | 276 |
+| titles_only | 11 | 47 | 19 | 103 | 0.40 | 0.43 | 0.17 | 0.24 | 0.45 | 3/3 | 2/2 | 0/103 | 261 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 47 | 23 | 2 | 22 | 0 | 1.00 |
+| titles_only | 47 | 19 | 2 | 26 | 0 | 1.00 |
+
+**described, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 1/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+| PS 2/26 | passages | awaiting_review | 6 | 4 | 17 | 0.67 | 0.24 | 0 |
+| PS 3/26 | passages | awaiting_review | 7 | 4 | 19 | 0.57 | 0.16 | 0 |
+| PS 4/26 | passages | awaiting_review | 8 | 4 | 23 | 0.50 | 0.17 | 0 |
+| PS 5/26 | passages | awaiting_review | 8 | 6 | 12 | 0.75 | 0.50 | 0 |
+| PS 6/26 | passages | awaiting_review | 11 | 2 | 16 | 0.18 | 0.12 | 0 |
+| PS 7/26 | passages | awaiting_review | 7 | 3 | 24 | 0.43 | 0.08 | 0 |
+| PS 8/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+| OS 9/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 10/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 11/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+
+**titles_only, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 1/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+| PS 2/26 | passages | awaiting_review | 6 | 3 | 18 | 0.50 | 0.17 | 0 |
+| PS 3/26 | passages | awaiting_review | 7 | 2 | 18 | 0.29 | 0.11 | 0 |
+| PS 4/26 | passages | awaiting_review | 8 | 4 | 27 | 0.50 | 0.15 | 0 |
+| PS 5/26 | passages | awaiting_review | 8 | 3 | 8 | 0.38 | 0.38 | 0 |
+| PS 6/26 | passages | awaiting_review | 11 | 2 | 11 | 0.18 | 0.18 | 0 |
+| PS 7/26 | passages | awaiting_review | 7 | 5 | 21 | 0.71 | 0.19 | 0 |
+| PS 8/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+| OS 9/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 10/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 11/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+
+### edge_documents
+
+| style | items | gold | found | selected | recall micro | recall macro | precision micro | F1 | S7 ceiling | skips | rejects | V1–V5 removed | LLM calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| described | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
+| titles_only | 5 | 4 | 4 | 5 | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1/1 | 3/3 | 0/5 | 7 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 4 | 4 | 0 | 0 | 0 | 1.00 |
+| titles_only | 4 | 4 | 0 | 0 | 0 | 1.00 |
+
+**described, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 1/26 | passages | awaiting_review | 4 | 4 | 5 | 1.00 | 0.80 | 0 |
+| PS 2/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 3/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 4/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 5/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+
+**titles_only, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 1/26 | passages | awaiting_review | 4 | 4 | 5 | 1.00 | 0.80 | 0 |
+| PS 2/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 3/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 4/26 | nothing_found | nothing_found | 0 | – | 0 | – | – | 0 |
+| PS 5/26 | skipped | skipped | 0 | – | 0 | – | – | 0 |
+
+### fylkesutvalget_2026-09-29
+
+| style | items | gold | found | selected | recall micro | recall macro | precision micro | F1 | S7 ceiling | skips | rejects | V1–V5 removed | LLM calls |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| described | 6 | 83 | 21 | 129 | 0.25 | 0.43 | 0.16 | 0.19 | 0.11 | 0/0 | 0/0 | 1/130 | 221 |
+| titles_only | 6 | 83 | 19 | 149 | 0.23 | 0.34 | 0.13 | 0.17 | 0.05 | 0/0 | 0/0 | 1/150 | 236 |
+
+**Where the gold passages are for the reviewer** (cumulative tiers, each passage counted once: in the brief → in *other hits* → reachable only by the reviewer's keyword search → unreachable)
+
+| style | gold | selected | other hits | search only | unreachable | reviewable |
+|---|---|---|---|---|---|---|
+| described | 83 | 21 | 1 | 49 | 12 | 0.86 |
+| titles_only | 83 | 19 | 0 | 52 | 12 | 0.86 |
+
+**described, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 93/26 | passages | draft_incomplete | 40 | 0 | 0 | 0.00 | – | 0 |
+| PS 94/26 | passages | awaiting_review | 9 | 1 | 40 | 0.11 | 0.03 | 0 |
+| PS 95/26 | passages | awaiting_review | 7 | 3 | 20 | 0.43 | 0.20 | 0 |
+| PS 96/26 | passages | awaiting_review | 9 | 4 | 32 | 0.44 | 0.12 | 0 |
+| PS 97/26 | passages | awaiting_review | 13 | 8 | 26 | 0.62 | 0.31 | 1 |
+| PS 98/26 | passages | awaiting_review | 5 | 5 | 11 | 1.00 | 0.27 | 0 |
+
+| subtopic | found / gold |
+|---|---|
+| Arealbruk | 0/15 |
+| Følgeinngrep | 0/4 |
+| Landskap og friluftsliv | 0/6 |
+| Naturmangfold | 0/12 |
+| Radioaktivt avfall | 0/7 |
+| Sammenligning med andre energikilder | 0/6 |
+| Strålevern, utslipp og ulykker | 0/10 |
+| Vannmiljø og kjølevann | 0/8 |
+
+**titles_only, per item**
+
+| item | expected | status | gold | found | selected | recall | precision | removed |
+|---|---|---|---|---|---|---|---|---|
+| PS 93/26 | passages | awaiting_review | 40 | 1 | 15 | 0.03 | 0.07 | 1 |
+| PS 94/26 | passages | awaiting_review | 9 | 1 | 31 | 0.11 | 0.03 | 0 |
+| PS 95/26 | passages | awaiting_review | 7 | 3 | 39 | 0.43 | 0.10 | 0 |
+| PS 96/26 | passages | awaiting_review | 9 | 4 | 27 | 0.44 | 0.15 | 0 |
+| PS 97/26 | passages | awaiting_review | 13 | 8 | 25 | 0.62 | 0.32 | 0 |
+| PS 98/26 | passages | awaiting_review | 5 | 2 | 12 | 0.40 | 0.17 | 0 |
+
+| subtopic | found / gold |
+|---|---|
+| Arealbruk | 0/15 |
+| Følgeinngrep | 0/4 |
+| Landskap og friluftsliv | 0/6 |
+| Naturmangfold | 0/12 |
+| Radioaktivt avfall | 0/7 |
+| Sammenligning med andre energikilder | 0/6 |
+| Strålevern, utslipp og ulykker | 0/10 |
+| Vannmiljø og kjølevann | 1/8 |
+
+Rejected input (S0): missing_closed.yaml ✓, name_field.yaml ✓, not_yaml.yaml ✓, wrong_types.yaml ✓

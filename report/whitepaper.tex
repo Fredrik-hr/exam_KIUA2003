@@ -1,0 +1,1004 @@
+% Search for "===== 00_abstract.tex" to go directly to the paper.
+% The following block installs the unmodified course style when it is not present.
+\begin{filecontents*}{neurips_2025.sty}
+% partial rewrite of the LaTeX2e package for submissions to the
+% Conference on Neural Information Processing Systems (NeurIPS):
+%
+% - uses more LaTeX conventions
+% - line numbers at submission time replaced with aligned numbers from
+%   lineno package
+% - \nipsfinalcopy replaced with [final] package option
+% - automatically loads times package for authors
+% - loads natbib automatically; this can be suppressed with the
+%   [nonatbib] package option
+% - adds foot line to first page identifying the conference
+% - adds preprint option for submission to e.g. arXiv
+% - conference acronym modified
+% - update foot line to display the track name
+%
+% Roman Garnett (garnett@wustl.edu) and the many authors of
+% nips15submit_e.sty, including MK and drstrip@sandia
+%
+% last revision: April 2025
+
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{neurips_2025}[2025/05/01 NeurIPS 2025 submission/camera-ready style file]
+
+% declare final option, which creates camera-ready copy
+\newif\if@neuripsfinal\@neuripsfinalfalse
+\DeclareOption{final}{
+  \@neuripsfinaltrue
+  \@anonymousfalse
+}
+
+% declare nonatbib option, which does not load natbib in case of
+% package clash (users can pass options to natbib via
+% \PassOptionsToPackage)
+\newif\if@natbib\@natbibtrue
+\DeclareOption{nonatbib}{
+  \@natbibfalse
+}
+
+% declare preprint option, which creates a preprint version ready for
+% upload to, e.g., arXiv
+\newif\if@preprint\@preprintfalse
+\DeclareOption{preprint}{
+  \@preprinttrue
+  \@anonymousfalse
+}
+
+% determine the track of the paper in camera-ready mode
+\newif\if@main\@maintrue
+\DeclareOption{main}{
+  \@maintrue
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear).}
+}
+\newif\if@position\@positionfalse
+\DeclareOption{position}{
+  \@positiontrue
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Position Paper Track.}
+}
+\newif\if@dandb\@dandbfalse
+\DeclareOption{dandb}{
+  \@dandbtrue
+  \@anonymousfalse
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Track on Datasets and Benchmarks.}
+}
+\newif\if@creativeai\@creativeaifalse
+\DeclareOption{creativeai}{
+  \@creativeaitrue
+  \@anonymousfalse
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Creative AI Track.}
+}
+
+% For anonymous or non-anonymous
+\newif\if@N\@anonymoustrue
+
+% For workshop papers
+\newcommand{\@workshoptitle}{}
+\newcommand{\workshoptitle}[1]{\renewcommand{\@workshoptitle}{#1}}
+
+\newif\if@workshop\@workshopfalse
+\DeclareOption{sglblindworkshop}{
+  \@workshoptrue
+  \@anonymousfalse
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Workshop: \@workshoptitle.}
+}
+\DeclareOption{dblblindworkshop}{
+  \@workshoptrue
+  \newcommand{\@trackname}{\@neuripsordinal\ Conference on Neural Information Processing Systems (NeurIPS \@neuripsyear) Workshop: \@workshoptitle.}
+}
+
+\ProcessOptions\relax
+
+% fonts
+\renewcommand{\rmdefault}{ptm}
+\renewcommand{\sfdefault}{phv}
+
+% change this every year for notice string at bottom
+\newcommand{\@neuripsordinal}{39th}
+\newcommand{\@neuripsyear}{2025}
+\newcommand{\@neuripslocation}{San Diego}
+
+% acknowledgments
+\usepackage{environ}
+\newcommand{\acksection}{\section*{Acknowledgments and Disclosure of Funding}}
+\NewEnviron{ack}{%
+  \acksection
+  \BODY
+}
+
+
+% load natbib unless told otherwise
+\if@natbib
+  \RequirePackage{natbib}
+\fi
+
+% set page geometry
+\usepackage[verbose=true,letterpaper]{geometry}
+\AtBeginDocument{
+  \newgeometry{
+    textheight=9in,
+    textwidth=5.5in,
+    top=1in,
+    headheight=12pt,
+    headsep=25pt,
+    footskip=30pt
+  }
+  \@ifpackageloaded{fullpage}
+    {\PackageWarning{neurips_2025}{fullpage package not allowed! Overwriting formatting.}}
+    {}
+}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\flushbottom
+\sloppy
+
+
+% font sizes with reduced leading
+\renewcommand{\normalsize}{%
+  \@setfontsize\normalsize\@xpt\@xipt
+  \abovedisplayskip      7\p@ \@plus 2\p@ \@minus 5\p@
+  \abovedisplayshortskip \z@ \@plus 3\p@
+  \belowdisplayskip      \abovedisplayskip
+  \belowdisplayshortskip 4\p@ \@plus 3\p@ \@minus 3\p@
+}
+\normalsize
+\renewcommand{\small}{%
+  \@setfontsize\small\@ixpt\@xpt
+  \abovedisplayskip      6\p@ \@plus 1.5\p@ \@minus 4\p@
+  \abovedisplayshortskip \z@  \@plus 2\p@
+  \belowdisplayskip      \abovedisplayskip
+  \belowdisplayshortskip 3\p@ \@plus 2\p@   \@minus 2\p@
+}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize\@ixpt\@xpt}
+\renewcommand{\scriptsize}{\@setfontsize\scriptsize\@viipt\@viiipt}
+\renewcommand{\tiny}{\@setfontsize\tiny\@vipt\@viipt}
+\renewcommand{\large}{\@setfontsize\large\@xiipt{14}}
+\renewcommand{\Large}{\@setfontsize\Large\@xivpt{16}}
+\renewcommand{\LARGE}{\@setfontsize\LARGE\@xviipt{20}}
+\renewcommand{\huge}{\@setfontsize\huge\@xxpt{23}}
+\renewcommand{\Huge}{\@setfontsize\Huge\@xxvpt{28}}
+
+% sections with less space
+\providecommand{\section}{}
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+                {-2.0ex \@plus -0.5ex \@minus -0.2ex}%
+                { 1.5ex \@plus  0.3ex \@minus  0.2ex}%
+                {\large\bf\raggedright}%
+}
+\providecommand{\subsection}{}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+                {-1.8ex \@plus -0.5ex \@minus -0.2ex}%
+                { 0.8ex \@plus  0.2ex}%
+                {\normalsize\bf\raggedright}%
+}
+\providecommand{\subsubsection}{}
+\renewcommand{\subsubsection}{%
+  \@startsection{subsubsection}{3}{\z@}%
+                {-1.5ex \@plus -0.5ex \@minus -0.2ex}%
+                { 0.5ex \@plus  0.2ex}%
+                {\normalsize\bf\raggedright}%
+}
+\providecommand{\paragraph}{}
+\renewcommand{\paragraph}{%
+  \@startsection{paragraph}{4}{\z@}%
+                {1.5ex \@plus 0.5ex \@minus 0.2ex}%
+                {-1em}%
+                {\normalsize\bf}%
+}
+\providecommand{\subparagraph}{}
+\renewcommand{\subparagraph}{%
+  \@startsection{subparagraph}{5}{\z@}%
+                {1.5ex \@plus 0.5ex \@minus 0.2ex}%
+                {-1em}%
+                {\normalsize\bf}%
+}
+\providecommand{\subsubsubsection}{}
+\renewcommand{\subsubsubsection}{%
+  \vskip5pt{\noindent\normalsize\rm\raggedright}%
+}
+
+% float placement
+\renewcommand{\topfraction      }{0.85}
+\renewcommand{\bottomfraction   }{0.4}
+\renewcommand{\textfraction     }{0.1}
+\renewcommand{\floatpagefraction}{0.7}
+
+\newlength{\@neuripsabovecaptionskip}\setlength{\@neuripsabovecaptionskip}{7\p@}
+\newlength{\@neuripsbelowcaptionskip}\setlength{\@neuripsbelowcaptionskip}{\z@}
+
+\setlength{\abovecaptionskip}{\@neuripsabovecaptionskip}
+\setlength{\belowcaptionskip}{\@neuripsbelowcaptionskip}
+
+% swap above/belowcaptionskip lengths for tables
+\renewenvironment{table}
+  {\setlength{\abovecaptionskip}{\@neuripsbelowcaptionskip}%
+   \setlength{\belowcaptionskip}{\@neuripsabovecaptionskip}%
+   \@float{table}}
+  {\end@float}
+
+% footnote formatting
+\setlength{\footnotesep }{6.65\p@}
+\setlength{\skip\footins}{9\p@ \@plus 4\p@ \@minus 2\p@}
+\renewcommand{\footnoterule}{\kern-3\p@ \hrule width 12pc \kern 2.6\p@}
+\setcounter{footnote}{0}
+
+% paragraph formatting
+\setlength{\parindent}{\z@}
+\setlength{\parskip  }{5.5\p@}
+
+% list formatting
+\setlength{\topsep       }{4\p@ \@plus 1\p@   \@minus 2\p@}
+\setlength{\partopsep    }{1\p@ \@plus 0.5\p@ \@minus 0.5\p@}
+\setlength{\itemsep      }{2\p@ \@plus 1\p@   \@minus 0.5\p@}
+\setlength{\parsep       }{2\p@ \@plus 1\p@   \@minus 0.5\p@}
+\setlength{\leftmargin   }{3pc}
+\setlength{\leftmargini  }{\leftmargin}
+\setlength{\leftmarginii }{2em}
+\setlength{\leftmarginiii}{1.5em}
+\setlength{\leftmarginiv }{1.0em}
+\setlength{\leftmarginv  }{0.5em}
+\def\@listi  {\leftmargin\leftmargini}
+\def\@listii {\leftmargin\leftmarginii
+              \labelwidth\leftmarginii
+              \advance\labelwidth-\labelsep
+              \topsep  2\p@ \@plus 1\p@    \@minus 0.5\p@
+              \parsep  1\p@ \@plus 0.5\p@ \@minus 0.5\p@
+              \itemsep \parsep}
+\def\@listiii{\leftmargin\leftmarginiii
+              \labelwidth\leftmarginiii
+              \advance\labelwidth-\labelsep
+              \topsep    1\p@ \@plus 0.5\p@ \@minus 0.5\p@
+              \parsep    \z@
+              \partopsep 0.5\p@ \@plus 0\p@ \@minus 0.5\p@
+              \itemsep \topsep}
+\def\@listiv {\leftmargin\leftmarginiv
+              \labelwidth\leftmarginiv
+              \advance\labelwidth-\labelsep}
+\def\@listv  {\leftmargin\leftmarginv
+              \labelwidth\leftmarginv
+              \advance\labelwidth-\labelsep}
+\def\@listvi {\leftmargin\leftmarginvi
+              \labelwidth\leftmarginvi
+              \advance\labelwidth-\labelsep}
+
+% create title
+\providecommand{\maketitle}{}
+\renewcommand{\maketitle}{%
+  \par
+  \begingroup
+    \renewcommand{\thefootnote}{\fnsymbol{footnote}}
+    % for perfect author name centering
+    \renewcommand{\@makefnmark}{\hbox to \z@{$^{\@thefnmark}$\hss}}
+    % The footnote-mark was overlapping the footnote-text,
+    % added the following to fix this problem               (MK)
+    \long\def\@makefntext##1{%
+      \parindent 1em\noindent
+      \hbox to 1.8em{\hss $\m@th ^{\@thefnmark}$}##1
+    }
+    \thispagestyle{empty}
+    \@maketitle
+    \@thanks
+    \@notice
+  \endgroup
+  \let\maketitle\relax
+  \let\thanks\relax
+}
+
+% rules for title box at top of first page
+\newcommand{\@toptitlebar}{
+  \hrule height 4\p@
+  \vskip 0.25in
+  \vskip -\parskip%
+}
+\newcommand{\@bottomtitlebar}{
+  \vskip 0.29in
+  \vskip -\parskip
+  \hrule height 1\p@
+  \vskip 0.09in%
+}
+
+% create title (includes both anonymized and non-anonymized versions)
+\providecommand{\@maketitle}{}
+\renewcommand{\@maketitle}{%
+  \vbox{%
+    \hsize\textwidth
+    \linewidth\hsize
+    \vskip 0.1in
+    \@toptitlebar
+    \centering
+    {\LARGE\bf \@title\par}
+    \@bottomtitlebar
+    \if@anonymous
+      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}
+        Anonymous Author(s) \\
+        Affiliation \\
+        Address \\
+        \texttt{email} \\
+      \end{tabular}%
+    \else
+      \def\And{%
+        \end{tabular}\hfil\linebreak[0]\hfil%
+        \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
+      }
+      \def\AND{%
+        \end{tabular}\hfil\linebreak[4]\hfil%
+        \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\ignorespaces%
+      }
+      \begin{tabular}[t]{c}\bf\rule{\z@}{24\p@}\@author\end{tabular}%
+    \fi
+    \vskip 0.3in \@minus 0.1in
+  }
+}
+
+% add conference notice to bottom of first page
+\newcommand{\ftype@noticebox}{8}
+\newcommand{\@notice}{%
+  % give a bit of extra room back to authors on first page
+  \enlargethispage{2\baselineskip}%
+  \@float{noticebox}[b]%
+    \footnotesize\@noticestring%
+  \end@float%
+}
+
+% abstract styling
+\renewenvironment{abstract}%
+{%
+  \vskip 0.075in%
+  \centerline%
+  {\large\bf Abstract}%
+  \vspace{0.5ex}%
+  \begin{quote}%
+}
+{
+  \par%
+  \end{quote}%
+  \vskip 1ex%
+}
+
+% For the paper checklist
+\newcommand{\answerYes}[1][]{\textcolor{blue}{[Yes] #1}}
+\newcommand{\answerNo}[1][]{\textcolor{orange}{[No] #1}}
+\newcommand{\answerNA}[1][]{\textcolor{gray}{[NA] #1}}
+\newcommand{\answerTODO}[1][]{\textcolor{red}{\bf [TODO]}}
+\newcommand{\justificationTODO}[1][]{\textcolor{red}{\bf [TODO]}}
+
+% handle tweaks for camera-ready copy vs. submission copy
+\if@preprint
+  \newcommand{\@noticestring}{%
+    Preprint.%
+  }
+\else
+  \if@neuripsfinal
+    \newcommand{\@noticestring}{
+      \@trackname
+    }
+  \else
+    \newcommand{\@noticestring}{%
+      Submitted to \@neuripsordinal\/ Conference on Neural Information
+      Processing Systems (NeurIPS \@neuripsyear). Do not distribute.%
+    }
+
+    % hide the acknowledgements
+    \NewEnviron{hide}{}
+    \let\ack\hide
+    \let\endack\endhide
+
+    % line numbers for submission
+    \RequirePackage{lineno}
+    \linenumbers
+
+    % fix incompatibilities between lineno and amsmath, if required, by
+    % transparently wrapping linenomath environments around amsmath
+    % environments
+    \AtBeginDocument{%
+      \@ifpackageloaded{amsmath}{%
+        \newcommand*\patchAmsMathEnvironmentForLineno[1]{%
+          \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
+          \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
+          \renewenvironment{#1}%
+                          {\linenomath\csname old#1\endcsname}%
+                          {\csname oldend#1\endcsname\endlinenomath}%
+        }%
+        \newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{%
+          \patchAmsMathEnvironmentForLineno{#1}%
+          \patchAmsMathEnvironmentForLineno{#1*}%
+        }%
+        \patchBothAmsMathEnvironmentsForLineno{equation}%
+        \patchBothAmsMathEnvironmentsForLineno{align}%
+        \patchBothAmsMathEnvironmentsForLineno{flalign}%
+        \patchBothAmsMathEnvironmentsForLineno{alignat}%
+        \patchBothAmsMathEnvironmentsForLineno{gather}%
+        \patchBothAmsMathEnvironmentsForLineno{multline}%
+      }
+      {}
+    }
+  \fi
+\fi
+
+
+\endinput
+\end{filecontents*}
+% Group 9 | exam white paper. Compile with pdfLaTeX twice.
+% Links point at the git tag `exam` (see \repo below). Search for TEAM-REVIEW and \pending before submitting.
+\documentclass{article}
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,microtype,amssymb,fvextra,float}
+\usepackage{hyperref}
+\hypersetup{hidelinks,pdftitle={Agenda Brief Builder: Verifying Council Meeting Briefs in Innlandet},pdfauthor={Group 9}}
+\setcitestyle{numbers,square,comma}
+\renewcommand{\ttdefault}{lmtt}
+\raggedbottom
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\repourl}{https://github.com/Fredrik-hr/exam_KIUA2003}
+\newcommand{\examref}{exam}% git tag of the submitted commit
+\newcommand{\repo}[2]{\href{\repourl/blob/\examref/#1}{#2}}
+\newcommand{\pending}[1]{\textbf{[pending: #1]}}% TEAM-REVIEW: none may remain at submission
+\newcommand{\field}[1]{\textit{#1}}
+\newcommand{\prj}{Agenda Brief Builder}
+\DeclareUnicodeCharacter{2713}{\ensuremath{\surd}}
+\title{Agenda Brief Builder: Verifying Council Meeting Briefs in Innlandet}
+\author{Group 9}
+\date{}
+\begin{document}
+\maketitle
+
+% ===== 00_abstract.tex =====
+\begin{abstract}
+Six open items on a single Innlandet county committee agenda referred to a bundle of 1,319 pages. We built a tool that selects passages for each item, copies them from the source and gives the organiser a page link to check. On the real county meeting the system selected 23\% of the labelled passages from titles alone, against our target of 65\%. A reviewer search, added in response to the Compulsory 2 feedback, makes 71 of the 83 labelled passages reachable from the review screen in both agenda styles. Adding descriptions first appeared to make selection worse (recall .01), because one item's token limit stopped the items that started after it. We traced this to a per-item limit that set a run-wide flag, repaired it and added tests for both worker orders. With the repair, five of six items reach review and recall with descriptions is 25\%. We tested two kinds of fault: changes in the input layout and changes in the model used for relevance decisions. On six synthetic Hamar agendas all 83 selected extracts passed the source checks, although one brief still called a meeting date a decision. The county relevance labels came from a single reviewer working from agent-drafted candidates. The evidence supports using the system to find passages for a reviewer. It does not support relying on it to decide what a councillor can safely leave unread.
+\end{abstract}
+
+
+% ===== 01_introduction.tex =====
+\section{Introduction}\label{sec:intro}
+A secretariat preparing an agenda needs the wording of a proposed resolution, the figures behind it and any qualifications elsewhere in the papers. An elected representative needs to see where that wording came from. In the Innlandet \emph{Fylkesutvalget} meeting of 29 September 2026, the same bundle served cases PS 93--98/26. One concerned a consultation on nuclear power and another a donation. Both are legitimate matches for words that occur throughout the bundle. A passage from the wrong case can therefore read plausibly and have a perfectly valid page number.
+
+\prj{} produces one brief per open, in-scope item. A reader sees the extract in the source language, its document, physical page, printed label where available, section and link. A separate, labelled note can explain why it was selected. A proposed resolution is what councillors are asked to decide, and reporting it as an adopted decision would change its meaning. The organiser can inspect the page and remove a passage before export. The original papers remain necessary, particularly when the brief finds little.
+
+
+The review of our Compulsory 2 report named one weakness: the reviewer sees only what was selected, so a passage that was never retrieved stays invisible. This revision answers it with a search over each item's own documents in the review screen and a measure of how many labelled passages that search makes reachable (Sections~\ref{sec:criteria} and~\ref{sec:review}).
+
+This paper tests three claims separately: that an extract can be traced to the source, that the search found what the committee needed and that a reviewer can stop material from leaving the system. The source check, the labelled passage test and the export test each answer a different one. Besides the real meeting we use six synthetic Hamar council agendas with 188 cases in total, prepared as test fixtures. The October walking skeleton and the later Hamar tests make it possible to follow one defect from input layout through verification to the organiser's desk.
+
+\noindent Project repository: \url{https://github.com/Fredrik-hr/exam_KIUA2003}. The submitted implementation is the commit tagged \code{exam} on branch \code{exam-submission}. Earlier figures name the revision that produced them: the November Hamar tests used \code{0be585d} and the 28 November presentation used \code{989e4d1}.
+
+
+% ===== 02_criteria.tex =====
+\section{Problem and success criteria (revised)}\label{sec:criteria}
+\subsection{Output contract}
+For each item the result records a case number, status and list of extracts. In \code{awaiting\_review}, selected extracts are available for a person to inspect. A \code{skipped} item was excluded before inference. A \code{nothing\_found} result can mean that the system had no searchable attachment. It is not evidence that the original papers contain no relevant passage. A \code{draft\_incomplete} result records an interrupted attempt, for instance after a budget limit. A \code{halted} result signals a stop condition. Treating all four non-reviewable states as “no result” would hide the distinction between a closed case, a missing source and a failed model call.
+
+\subsection{Hard correctness rules}
+\begin{table}[h]
+\caption{Source and output checks. V1--V5 apply to individual extracts. The implementation is in \repo{src/briefer/verify.py}{\code{src/briefer/verify.py}}.}\label{tab:checks}
+\centering\small\begin{tabular}{@{}p{.17\linewidth}p{.76\linewidth}@{}}\toprule
+Rule & What the checker can establish\\\midrule
+V1: wording & The text occurs on the cited physical page after the parser's normalisation.\\
+V2: figures & Numbers in the extract occur on the page. Numbers in the machine note must occur in the extract. The note alone can be dropped and the quote rechecked.\\
+V3--V4: location & The printed page label agrees with the PDF, and the heading path matches the extract's location in the parsed heading tree.\\
+V5: link & The source resolves, the page is in range and the link fragment names that page. Resolution of a local test file does not make it a public link.\\
+V6--V7: brief & The output conforms to the JSON schema. A skipped item must have no extracts and zero calls attributed to that item.\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Quality metrics and targets}
+The target for hard checks on \emph{delivered} output is 100\%, and rejected candidates are counted separately. For relevance, a gold passage is found if selected text on the same document page covers at least half its characters. Precision counts a selected segment as correct if it overlaps any gold passage for that item. Two adjacent segments can recover one gold passage. Micro recall pools passages, while macro recall gives each labelled item with a defined recall equal weight. F1 is the harmonic mean of precision and recall. The S7 diagnostic scores the available candidates before selection. The decision finder (S7b, Section~\ref{sec:arch}) can add a block later, so the diagnostic is a ceiling for the S7 route only.
+
+We retained the Compulsory 2 targets: recall of .80 with descriptions, .65 with titles alone and precision of .60 \citep{comp2}. These are our own thresholds, and lecturer confirmation is not documented. Recall carries more weight because a reviewer can delete an extra paragraph, whereas a missing paragraph requires a new search.
+
+\paragraph{Changes since Compulsory 2.} The Compulsory 2 review pointed out that a passage the system never retrieved was invisible to the reviewer. We therefore report a second relevance measure next to recall. \emph{Reachability} is the share of gold passages a reviewer can reach without leaving the review screen: in the brief, among the other S7 hits listed beside it, or through keyword search over the item's indexable segments. Each passage is counted once, in the first of these tiers that holds it. A passage is unreachable when no searchable segment holds it, for example a heading, a segment withheld by the personal-data screen, or parsed text that does not occur verbatim on its page \citep{metrics}. Reachability says what a diligent reviewer \emph{could} find. It does not say that the reviewer will search, and a perfectly sourced timetable entered under “decision” still fails the reader's task.
+
+
+% ===== 03_Architecture.tex =====
+
+\section{Architecture as built}\label{sec:arch}
+The walking skeleton started with a prepared YAML agenda. On the exam branch an organiser can also upload a PDF or Word notice. The importer reads the meeting header and case list, presents its interpretation and requires a handling decision for every item. A title or layout can suggest an item is closed, but a suggestion cannot authorise processing. Once the organiser confirms the input, a command or an inbox watcher drives the remaining stages up to review \citep{project}.
+
+\subsection{Stage decomposition}
+The system prepares the searchable documents once per meeting, and only then does it process each eligible item. Table~\ref{tab:arch} identifies where a failure can affect a whole meeting and where it should remain local to a single item.
+\begin{table}[H]
+\caption{What passes from one stage to the next on the default path.}\label{tab:arch}
+\centering\small
+\begin{tabular}{@{}p{.18\linewidth}p{.75\linewidth}@{}}\toprule
+Stage & Input, operation and output\\\midrule
+S0--S3 & Gate the agenda; fetch each eligible attachment once; parse physical pages, labels, headings and segments. Flag unreadable pages and screen text before indexing.\\
+S4--S5 & Build a BM25 index over eligible segments. Resolve references to sections, tables and other targets, so the retriever can follow them.\\
+S6--S7 & Interpret one item, then collect search hits, nearby segments, reference targets and passages from the best matching sections. Cap the list at 40 candidates.\\
+S8; S7b & Judge candidates individually. Separately, code looks for the case number and the block headed \emph{innstilling} or \emph{forslag til vedtak}. Merge the two sets by segment ID.\\
+S9--S11 & Copy and verify extracts; write JSON, Markdown and HTML. A person reviews the brief and decides whether to include it in a meeting PDF.\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Context engineering and model choice}
+S6 uses local \code{llama3.2:3b} with one item's fields, a task specification and a Bokmål--Nynorsk--English glossary. For PS 93/26, a recorded call pairs a Norwegian nuclear-power consultation title with search terms in Norwegian and English. This helps when an attachment uses a different language from the notice. S8 uses \code{qwen2.5:7b} with the item, its topic, one candidate, a relevance rubric and a policy treating document text as untrusted. The answer gives relevance, category and a short note. The caller already knows which segment it supplied. S8 has no reason to repeat the passage, and S9 copies it by ID. Evaluation labels are available to the scorer only. The repository includes both example calls and an isolation test. The output schema constrains the result, and the brief-style file documents how source text and notes should be presented. Neither is a reason to send a whole PDF in a prompt.
+
+\subsection{Review tools and differences from Compulsory 2}\label{sec:review}
+\paragraph{Reviewer pool (S11).} After the briefs are written, code (no model call) stores a review pool for each item: the S7 candidates that S8 or verification left out, a BM25 search over the item's own indexable segments, and a coverage list showing, per section, how many segments, candidates and selected extracts it holds \citep{project}. The review screen shows all three. A reviewer adds a passage by choosing its segment, never by typing text. Code copies the segment, runs V1--V5 on the new extract and the schema check on the resulting brief, and refuses the addition with the failing check if either fails. Accepted additions are labelled as added by the case officer and written to the audit log. This is the route that the reachability measure in Section~\ref{sec:criteria} counts. It was the main change made in response to the Compulsory 2 review.
+
+\paragraph{Other changes.} Reviewers now see the matching search phrase and an orientation view grouped by the information a participant needs. The new S7b decision finder gives a proposed resolution a route into the brief even when keyword search misses it. It runs after a successful S8 call despite its stage name, so it cannot rescue an item that stopped earlier. BM25 remains the only index. Filtering by attached document does little when every item points to the same bundle. Bookmark-level scoping, dense multilingual search and a second independent annotation were planned but are absent from this revision. The FastAPI interface places each extract beside an image of its source page. SQLite stores review decisions and the audit trail, while BM25 runs in memory. This matters when diagnosing a bad result: changing a category in the model rubric and correcting a stale review state affect different components.
+
+
+% ===== 04_Evaluation.tex =====
+
+\section{Evaluation}\label{sec:eval}
+\subsection{Test set and checking procedure}
+The evaluation harness runs each labelled agenda twice: once with descriptions where available and once using only titles. Table~\ref{tab:testset} lists the cases. We report micro averages (Section~\ref{sec:criteria}). Items expected to be skipped or to yield \emph{nothing found} have separate status checks, and the four malformed agendas must be refused by S0 \citep{metrics}. The Hamar agendas are not labelled and serve only the stress tests in Section~\ref{sec:stress}.
+\begin{table}[h]
+\caption{Evaluation test set. ``Gold'' counts labelled passages. All labels are provisional (one annotator).}\label{tab:testset}
+\centering\small\begin{tabular}{@{}lllr@{}}\toprule
+Case & Kind & What it checks & Gold\\\midrule
+County meeting, 29 Sep 2026 & Typical (real) & Six case items sharing one 1,319-page bundle & 83\\
+Textbook agenda & Typical and boundary (synthetic) & 11 items: 3 to skip, 2 with no relevant passage & 47\\
+Edge documents & Boundary and reject (synthetic) & Nynorsk budget, personal data, corrupt PDF, off-list URL, closed item & 4\\
+Malformed agendas & Must reject & Missing \code{closed}, a name field, non-YAML, wrong types & 0\\\bottomrule
+\end{tabular}\end{table}
+
+\subsection{Quantitative and qualitative results}
+Table~\ref{tab:real} compares versions on the same county labels. Every version falls short of the precision and recall targets in both styles.
+\begin{table}[h]
+\caption{The real county meeting: six cases, 83 provisional gold passages. October rows are the walking-skeleton baseline. The 24 November row is a live run, the 28 November rows the replay logged for the presentation, and the 2 December rows the submitted revision after the budget repair (Section~\ref{sec:variance}) \citep{baseline,deck,budgetlog}. Replay uses saved responses. \texttt{N/A}: not recorded.}\label{tab:real}
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Version & Agenda & Recall & Precision & Extracts removed / checked & Calls\\\midrule
+28 Oct & Titles only & .19 & .12 & 0/134 & 232\\
+28 Nov & Titles only & .23 & .13 & 1/150 & 236\\
+2 Dec & Titles only & .23 & .13 & 1/150 & 236\\\midrule
+28 Oct & Described & .10 & .08 & 2/119 & 227\\
+24 Nov (live) & Described & .05 & \texttt{N/A} & \texttt{N/A} & 114\\
+28 Nov & Described & .01 & .03 & 0/40 & 80\\
+2 Dec & Described & .25 & .16 & 1/130 & 221\\\bottomrule
+\end{tabular}
+\end{table}
+
+The October described run found eight of 83 passages. On the nuclear-power case the labelled water-environment topic had one hit among eight passages and land use had none among 15. A paragraph can have more than one topic, so those counts should not be added together. It found all five donation passages, yet none of the nine labelled for the inter-municipal cooperation case. Even keeping every candidate returned by S7 would have given the described run recall of only .10. The donation brief also included a timeline from the power-grid plan. Reading the correct words from the wrong case is one reason a low error count in the verification column can accompany poor recall. The November titles-only gain is consistent with adding the decision finder, but the runs changed in other respects and do not isolate its effect. The 28 November drop with descriptions came from the budget fault in Section~\ref{sec:variance}. After its repair, descriptions give slightly higher recall and precision than titles alone (.25 and .16 against .23 and .13). Both remain far below the targets.
+
+\paragraph{How much confidence the labels support.}
+The real-meeting labels were drafted with a coding assistant and confirmed by one team member. Of 52 candidate passages for PS 93/26, the reviewer kept 40. The agreed focus was effects on nature, so wording that addressed the broader consultation could still fall outside those labels. That one item accounts for nearly half the meeting's gold. Unlabelled material may be useful, and agreeing with an agent's proposal does not measure independent agreement. We cannot give an inter-annotator score. For the synthetic textbook agenda, the default models recover 23 of 47 labelled passages with descriptions (.49 recall, .19 precision in the submitted run, .20 in October). Those labels had not received the same human review \citep{baseline}.
+
+\paragraph{What the reviewer can reach.} Table~\ref{tab:reach} splits the 83 county gold passages by the first place a reviewer meets them. 71 passages (.86) are reachable in both styles, before and after the budget repair. The repair moves passages from the search tier into the brief (from 1 to 21 with descriptions) but does not change what is reachable. Most of the remaining gap sits in the keyword-search tier, so a reviewer must know what to search for. The 12 unreachable passages were all parsed segments whose text does not occur verbatim on the page when the measure was introduced, and V1 would refuse such text anyway \citep{metrics}.
+\begin{table}[h]
+\caption{County gold passages by the first review tier that holds them (cumulative, each passage counted once).}\label{tab:reach}
+\centering\small\begin{tabular}{@{}llrrrrr@{}}\toprule
+Run & Agenda & In brief & Other hits & Search only & Unreachable & Reachable\\\midrule
+2 Dec, before repair & Titles only & 19 & 0 & 52 & 12 & 71/83\\
+2 Dec, before repair & Described & 1 & 1 & 69 & 12 & 71/83\\
+2 Dec, after repair & Titles only & 19 & 0 & 52 & 12 & 71/83\\
+2 Dec, after repair & Described & 21 & 1 & 49 & 12 & 71/83\\\bottomrule
+\end{tabular}\end{table}
+
+\paragraph{The submitted run.} Appendix~\ref{app:raw} reproduces the full evaluation run \code{20261202-144803} on the submitted revision, with all three labelled cases present. It is a replay: the model answers were recorded with the local models on 2 December, and the replay reproduced every recorded figure. On the self-contained Nynorsk fixture it finds four of four gold passages and selects five segments, precision .80 in both styles. Its agenda has no extra descriptions, so matching scores across styles are expected. On the textbook agenda recall is .49 with descriptions and .40 with titles alone (precision .19 and .17), all three closed items are skipped and both no-passage items return \code{nothing\_found}. No extract in the run failed V1--V5 except one in each county style.
+
+The optional judge checks a note for faithfulness and scores usefulness from 1 to 3. Its prompt names three reasons to spot-check its output: leniency towards vague notes, a preference for longer notes and weaker judgment in Nynorsk. It was off in the new replay. No model judged source fidelity or supplied the reference answers for that run.
+
+
+% ===== 05_Safe_operation.tex =====
+\section{Safe operation}\label{sec:safe}
+\paragraph{Permission scoping.}
+The default relevance model can classify one supplied candidate. The alternative agent strategy exposes bounded search and reading tools. Neither has a shell, a file-writing tool or an export action. Application code does have filesystem access: it reads the inbox, configuration, context and raw inputs; writes parsed artifacts, model recordings and runs; and stores review actions in SQLite. Uploaded files and pending agendas have their own locations. The fetcher restricts remote PDFs to configured HTTPS sources and stores them by content hash. Local inputs are intended for trusted fixtures, and the configured roots include the project root. These application conventions and the test that keeps labels out of pipeline code are not an operating-system sandbox. An installation for multiple users would need separate service permissions and verified local path boundaries.
+
+\paragraph{Secrets management.}
+The default models run under local Ollama. Other adapters read keys from the environment, the example configuration names variables and \code{.env} is gitignored. A provider not approved in the configuration is refused for real documents. The repository records a secret-scanning hook as configured, not verified as installed on the development machine. A generated answer can contain information from the prompt, so caches and logs still require review before sharing. \paragraph{Data protection.} Synthetic inputs and documents screened \emph{before} ingestion are the defensible choices for the course's no-personal-data rule \citep{course}. S3 can exclude recognised contact details and signature blocks. It misses names in running prose and runs after the raw PDF has already been stored. Public availability or approval at export cannot undo prior collection.
+
+\paragraph{Cost control.}
+The client estimates the prompt size and reserves room for a reply when checking limits: 60,000 tokens per item, 1.5 million per run and a configured US\$2 run cap. The two kinds of limit have different scopes. An exhausted item limit ends that item as \code{draft\_incomplete}, while an exhausted run limit also stops every item that has not yet started. Before the repair in Section~\ref{sec:variance} both set the run-wide stop. Cost accounting excludes cached replies. Local Ollama is configured at zero monetary cost, though inference still takes time. Checks on estimated input and recorded past cost are not proof of a strict cap on a future paid invoice.
+
+\paragraph{Kill switch and abandonment.} The verification stop fires when \emph{more than} 20\% of checked extracts fail, after at least five have been checked. Exactly 20\% does not trigger it. Other stop conditions include three consecutive failed model calls, selection of a segment flagged for injection, or the manual \code{STOP} file or \code{BRIEFER\_DISABLED=1}. The workflow checks these conditions at defined checkpoints, so an already running model call need not stop immediately. The threshold fired on two of the original Hamar samples. Above the per-run stop sits the project's abandonment criterion: if live recall on case items stays below .50 after two repair iterations, autonomous selection is abandoned and the organiser receives search results for manual selection instead. Recall is currently below .50 in both styles. Two controlled repair iterations measured on live recall are not yet established, so the criterion has not formally fired (Section~\ref{sec:next}).
+% TEAM-REVIEW: decide whether the budget repair counts as the first repair iteration.
+
+\paragraph{Who can release a brief.}
+The organiser inspects extracts beside their pages. The normal meeting export requires all processed cases to be approved or rejected and an explicit personal-data confirmation. Rejected cases have no brief in the PDF, and closed cases show only their number and closed status. All six unreviewed Hamar exports were blocked. A separate earlier test found that a later review action could override the original halt for export. No fix appears in the reviewed revision. The release decision should check the immutable pipeline status as well as the editor's decision. Until both are enforced, the handoff is suitable for a supervised test, not unattended distribution \citep{hamarold,hamarlive}.
+
+
+% ===== 06_Stress_testing.tex =====
+\section{Stress testing}\label{sec:stress}
+\paragraph{Protocol.}
+We chose input perturbation and model variance because a well-formed brief can fail in two independent ways: the parser can give a sound passage the wrong address, and the selector can make a poor decision about an accurately parsed passage. In each test we identify the input or configuration that changed, the first stage to diverge, what became visible to the organiser and which later check confirmed a repair. Where a guard absorbed a fault on first observation, we report that outcome rather than inventing a broken earlier version \citep{stress}.
+
+\subsection{Model variance: three failures with different causes}\label{sec:variance}
+\paragraph{Repeated queries exhausted the reply.}
+With the 3B model in the S8 tool loop, a list of search queries in the prompt prompted the model to repeat that list in a proposed search. The reply hit the 1,200-token limit before the JSON string closed. Validation and a retry still failed, and PS 3/26 and PS 4/26 ended as incomplete drafts. The repair removed the repeated list from the prompt and bounded free-text fields in the response schema. Later comparison runs did not record the truncated-string failure. That repaired an output-format error. The same small model could still miss relevant candidates or keep too many.
+
+\begin{table}[h]
+\caption{Model and selection strategy on the described textbook agenda after section expansion. The candidate recall is .53 in each row, and all use the same S6 model \citep{stress}.}\label{tab:swap}
+\centering\small\begin{tabular}{@{}llrrr@{}}\toprule
+S8 model & Strategy & Recall & Precision & Correct no-passage cases\\\midrule
+Llama 3.2 3B & Tool loop & .02 & .20 & 2/2\\
+Llama 3.2 3B & One candidate per call & .51 & .15 & 1/2\\
+Qwen 2.5 7B & Tool loop & .23 & .36 & 2/2\\
+Qwen 2.5 7B & One candidate per call & .49 & .20 & 2/2\\\bottomrule
+\end{tabular}\end{table}
+
+The default became Qwen with one candidate per call: it recovered more of the labelled passages than its tool loop and correctly rejected both no-passage cases on this run. It cost 276 calls and 409 seconds, against 14 calls and 59 seconds for the Qwen loop. Neither option reached the precision target. Switching models alone would not recover passages missing from the candidate list.
+
+\paragraph{A bad note cost a good quotation.}
+In an early pointwise run, the number check removed 15 of 183 extracts because the model added numbers to their notes. The rubric now discourages numbers absent from the extract. If the note is the only failure, S10 deletes it and checks the quotation again. The Hamar resident-services case exposed the same fault after repair: the note added 206 and 27. This time the quotation survived and the note did not. That is evidence for the repair even though the model still made the mistake.
+
+\paragraph{One item's cap stopped the next item.}
+On the county case PS 93/26, repeating a longer description raised the cost of each pointwise call. At 59,952 accounted tokens the next request would exceed the 60,000-item limit. The exception handler set a run-wide budget flag. Two workers check this flag when starting an item. In the 24 November live run, PS 95/26 started before the flag was set and produced 20 extracts. In the 28 November replay it did not start in time. That accounts for the 34-call difference (114 versus 80) and the described recall of .05 versus .01. The team rejected the initial interpretation that the safety control had worked as designed \citep{budgetlog}. The failure propagated from one item's S8 budget check through a shared flag to the start check of every later item, and replay could not reproduce it because replay saves model answers, not thread timing.
+
+The repair gives the budget exception a scope. The item limit raises an item-scoped stop that ends only that item, while the run token and cost limits raise a run-scoped stop that still sets the shared flag \citep{project}. Three new tests pin the behaviour: with one worker and two items, an item that exhausts its own limit ends as \code{draft\_incomplete} while the other item reaches review, in both worker orders, and a run-scoped stop still halts the item that had not started. Against the unrepaired pipeline the two item-order tests fail and the run-scope test passes. In the evaluation run after the repair (\code{20261202-144803}), PS 93/26 still stops at its own limit, logged with item scope, and PS 94--98/26 all reach review. Recall with descriptions rises from .01 to .25 and precision from .03 to .16. PS 96--98/26 had never run before, so their model answers were recorded once with the local models and then replayed. The full unit suite passes (136 tests).
+
+\subsection{Input perturbation: when the case list disappears}
+The six original Hamar notices had timetables, case headings and proposed decisions. The importer recognised zero of their 188 cases in both PDF and Word. It failed loudly rather than silently: with no recognised case line, the import is refused with an error naming the expected \code{PS 12/26 Title} pattern, so no empty agenda can reach the pipeline \citep{project}. Case prefixes and dates did not match the patterns it supported. Merely changing the prefixes in memory found only 24 of 32 cases in each long PDF within the 15-page scan. Searching further introduced case-body text into the titles. An adapted YAML let the same documents reach retrieval, where two new failures appeared: the decision finder recovered none of the 170 substantive proposals and 251 of 1,714 potential extracts failed the section check. Table rows had been placed under the following heading, and repeated passages could match an earlier section on the page \citep{hamarold}.
+
+The repair changed the \emph{fixtures}. It put an explicit case list on pages 2--3, used supported case numbers, placed each case number at the end of its case-paper heading and bounded the proposal before the body text. Labelled paragraphs preserved the information previously in tables. All 188 cases then imported from both formats, and the deterministic finder recovered the exact proposal for every case in both PDF versions. The 622 compatibility assertions all passed. The two forms share pages, so these are repeated checks of the same material, not independent meetings. No application change made the old layouts readable \citep{hamarfix}.
+
+\begin{table}[h]
+\caption{Revised Hamar documents: fresh local inference on 26 November, one substantive case per agenda. Each run also included three procedural items.}\label{tab:hamar}
+\centering\small\begin{tabular}{@{}lrrr@{}}\toprule
+Synthetic agenda & Case & Model calls & Verified extracts\\\midrule
+Digital preparedness & PS 106/27 & 19 & 11\\
+Resident services & PS 206/27 & 20 & 16\\
+Welfare technology & PS 306/27 & 28 & 12\\
+School technology & PS 406/27 & 26 & 12\\
+Smart municipal buildings & PS 506/27 & 27 & 12\\
+AI in the council & PS 6/26 & 27 & 20\\\midrule
+Total & 6 cases & 147 & 83\\\bottomrule
+\end{tabular}\end{table}
+
+All six briefs reached review, all 18 procedural items were skipped, and the six runs took 26.2 minutes on CPU with already parsed PDFs (219,592 tokens). All 83 extracts passed V1--V5. The AI agenda nevertheless put a meeting date under “decision”, although the actual proposal was also present. The six matching replays reproduced those outputs. There is no human-labelled Hamar gold and no live run of all 188 items. Prior full-agenda replay attempts lacking the new S6 recordings produced incomplete drafts. Neither result supports a completeness claim \citep{hamarlive}.
+
+\paragraph{Faults the existing guards absorbed.}
+In the December replay the Nynorsk budget yielded four pages, one unsearchable page and 73 hidden characters removed at parsing. A different fixture had three of five segments flagged for personal data and was held, a corrupt PDF produced no pages and an off-list URL was refused. Each of those last three items returned no passages, while the budget case still returned a draft. S0 rejected all four malformed YAML inputs. The whitespace and tiny-text filters do not make visible source text trustworthy. That text still reaches the model as data. If it selects an injection-flagged segment, the stop rule applies. The unit tests exercise that condition. The new run does not establish that the flagger recognises every hostile instruction.
+
+\paragraph{Summary.} Table~\ref{tab:failures} collects the failures in this section with the stage where each began and the evidence that the repair holds.
+\begin{table}[h]
+\caption{Observed failures, where they began, and repair evidence. Class 1: input perturbation. Class 4: model variance.}\label{tab:failures}
+\centering\small\begin{tabular}{@{}p{.25\linewidth}cp{.17\linewidth}p{.22\linewidth}p{.24\linewidth}@{}}\toprule
+Failure & Class & Began in & Repair & Evidence\\\midrule
+Query list repeated until reply truncated & 4 & S8 prompt & List removed, \code{maxLength} on free text & No truncation in later comparison runs\\
+Unsupported number in note removed a valid quote & 4 & S8 note, caught by V2 & Drop the note only, recheck quote & Hamar PS 206/27 kept its quote\\
+Item budget stopped later items & 4 & S8 budget check & Item and run scope separated & 3 unit tests, 5/6 items reach review\\
+Case list not recognised (0 of 188) & 1 & Importer & Fixture layout revised, no code change & 188/188 imported, 622 assertions\\
+Decision blocks and sections misread & 1 & S7b, V4 & Fixture layout revised & Every proposal found in both PDFs\\
+Meeting date filed as decision & 4 & S8 category & None yet & Open, visible to reviewer\\\bottomrule
+\end{tabular}\end{table}
+
+
+% ===== 07_Reflection.tex =====
+\section{Reflection}\label{sec:reflection}
+The original specification asked for “every relevant passage.” The nuclear-power item shows why two reasonable readers could disagree about that phrase. One may need the authority's position on nuclear power, while another may need only its assessment of local environmental effects. Our labels covered the latter. The team added noise and ports as topics, decided where accident risk belonged and kept the topic list out of the agenda description. Giving the searcher the annotation checklist would have made its task easier than the one facing a real organiser. We would now ask the secretariat to define the reader's question before collecting examples, and have two people label the same unseen papers independently.
+
+An organiser can recognise a meeting date as a poor answer to “what are we being asked to decide?” even when the date is copied correctly. Deleting that date is useful, but it does not reveal which passages never entered the review screen. The Compulsory 2 review made the same point, and we would now specify recovery of omissions as a task of its own from the start rather than add it late. The reviewer pool does this, and reachability counts what it makes available. Table~\ref{tab:reach} also shows its limit. Most reachable passages sit behind a keyword search the reviewer has to think of, so reachability is an upper bound on what review recovers. We have no measurement of what organisers actually find with it, and that would be the next human test.
+
+We would also specify the scope of every stop condition in its test. The budget check asked the right question for PS 93/26: could it afford another call? The handler answered a different question for PS 95/26: could \emph{any} item proceed? Reading per-item timestamps changed our interpretation. Replaying a model response is useful evidence about that call, but two workers can still make different decisions about starting the next case. An acceptance test should name which items must finish under both worker orders, not merely assert that a budget exception occurred.
+
+
+% ===== 08_next.tex =====
+\section{Limitations and next steps}\label{sec:next}
+The first release criterion is that the original halted status must prevent export regardless of later review edits. This is still open. The budget-scope tests proposed in the presentation are now in place (Section~\ref{sec:variance}), and the labelled evaluation has been repeated in both agenda styles with all source PDFs present (Appendix~\ref{app:raw}).
+
+For retrieval, test item-level bookmark scoping against the existing whole-bundle baseline. Preserve cross-references that genuinely leave the item and count the relevant passages lost as well as those gained. Compare that one change before adding multilingual embeddings. A second independently annotated meeting would help distinguish a useful gain from a better fit to the six cases already studied. Source files must be cleared for this use before ingestion, and any fresh paid or hosted model needs a separate provider decision.
+
+The abandonment criterion in Section~\ref{sec:safe} governs what happens next. Recall is below its .50 line, so the next retrieval change must be measured on a live run. If that iteration also leaves recall below .50, autonomous selection should give way to search results for manual selection. On the present evidence, use the briefs as a way into the source papers and keep distribution under direct supervision.
+
+\paragraph{Demonstration.}\label{sec:demo}
+The team could not attend the demonstration sessions and submitted a recorded video presentation instead \citep{deck}. No feedback on it had been received when this paper was written, so no audience observations are reported. The external feedback this revision responds to is the review of the Compulsory 2 report: the reviewer pool and the reachability measure (Sections~\ref{sec:criteria} and~\ref{sec:review}) answer its main point, and the budget failure described in the presentation is repaired in Section~\ref{sec:variance}.
+
+\clearpage
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[{Hamar project test records}(2026{\natexlab{a}})]{hamarfix}
+{Hamar project test records}.
+\newblock {Compatibility retest of the revised Hamar agendas},
+  2026{\natexlab{a}}.
+\newblock 26 November. Fixture regression report for revision 0be585d, supplied
+  with the project.
+
+\bibitem[{Hamar project test records}(2026{\natexlab{b}})]{hamarlive}
+{Hamar project test records}.
+\newblock {Live pipeline test of the revised Hamar agendas},
+  2026{\natexlab{b}}.
+\newblock 26 November. Six live subset runs, verification and replay. Revision
+  0be585d.
+
+\bibitem[{Hamar project test records}(2026{\natexlab{c}})]{hamarold}
+{Hamar project test records}.
+\newblock {Hamar agenda tests on the design branch}, 2026{\natexlab{c}}.
+\newblock 25 November. Test report for revision 0be585d, supplied with the
+  project.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{a}})]{baseline}
+{KIUA-2003 project group}.
+\newblock {Evaluation results cited in the report}, 2026{\natexlab{a}}.
+\newblock October record, live and replay runs.
+  \repo{docs/results.md}{Repository results tables}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{b}})]{budgetlog}
+{KIUA-2003 project group}.
+\newblock {Demo presentation and the per-item budget bug}, 2026{\natexlab{b}}.
+\newblock 28 November.
+  \repo{docs/prompt_logs/2026-11-28-presentation-and-budget-bug.md}{Dated
+  prompt log and timing comparison}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{c}})]{comp2}
+{KIUA-2003 project group}.
+\newblock {Agenda Brief Builder: Source-Grounded Briefs for County Council
+  Meetings in Innlandet}, 2026{\natexlab{c}}.
+\newblock Compulsory 2 report, October, including Appendix B. Earlier
+  repository: \url{https://github.com/Fredrik-hr/Comp_2_KIUA2003}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{d}})]{deck}
+{KIUA-2003 project group}.
+\newblock {Agenda Brief Builder: presentation and speaker notes},
+  2026{\natexlab{d}}.
+\newblock Slides 9--10, 28 November. \repo{docs/presentation/deck.html}{Deck
+  source}; \repo{docs/presentation/manuscript.md}{manuscript}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{e}})]{metrics}
+{KIUA-2003 project group}.
+\newblock {Evaluation harness, scoring functions and note-judge protocol},
+  2026{\natexlab{e}}.
+\newblock
+  \href{\repourl/tree/\examref/eval}{Evaluation
+  source at the submitted revision (tag \code{exam})}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{f}})]{project}
+{KIUA-2003 project group}.
+\newblock {Agenda Brief Builder: implementation, configuration, and
+  reproduction instructions}, 2026{\natexlab{f}}.
+\newblock
+  \href{\repourl/tree/\examref}{Branch
+  \code{exam-submission}, tag \code{exam}}.
+
+\bibitem[{KIUA-2003 project group}(2026{\natexlab{g}})]{stress}
+{KIUA-2003 project group}.
+\newblock {Stress tests: input perturbation and model variance},
+  2026{\natexlab{g}}.
+\newblock \repo{docs/stress_tests.md}{Fault descriptions and model comparison}.
+
+\bibitem[{University of Inland Norway}(2026)]{course}
+{University of Inland Norway}.
+\newblock {Agentic Workflows for Innlandet: Building and Verifying Coding Agent
+  Harnesses for Local Needs}, 2026.
+\newblock KIUA-2003 full-semester project, autumn 2026, sections 1 and 3--4.
+  Course handout.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+
+% ===== 09_prompt_logs.tex =====
+\section{Prompt logs: three decisions a coding agent did not settle}
+The short quotations below come from dated project logs. The surrounding account distinguishes the request, the proposed output and what the team changed.
+
+\paragraph{28 October: deciding what counts as a relevant passage.}
+“Try and find the fitting paragraphs and I can confirm them.” The agent proposed passages for the nuclear-power item, checked that its quotations occurred on their cited pages and warned that agent-drafted labels could bias the evaluation. The team kept 40 of 52 candidates for this item and dropped overlapping passages and examples outside the local scope. It changed the tagging rules for noise, harbours and accident risk. One reviewer accepted the proposed keep/drop decisions, so the labels remained provisional; no independent agreement was claimed. The final item description named the theme without listing its gold subtopics. Source: \repo{docs/prompt_logs/2026-10-28-labelling-ps93.md}{labelling session, 28 October}.
+
+\paragraph{24 November: the agent built the right feature on the wrong branch.}
+The team asked for an uploaded meeting notice to be “translated” into YAML. The agent built a converter and connected it to the older web interface on \code{main}. The team pointed out that the agreed design lived on an unmerged branch. The CLI and converter carried over, but the web flow had to be rewritten to use the design branch's preview and explicit start step. A closed-item hint could be shown; the team retained the rule that only the organiser can supply the handling decision. Source: \repo{docs/prompt_logs/2026-11-24-agenda-import.md}{agenda import session, 24 November}.
+
+\paragraph{28 November: interpreting the budget stop.}
+The agent described the low recall as “The safety works.” The team rejected that reading and asked why the replay differed from the live run. The timestamps showed that one worker started PS 95/26 before the other worker set the shared flag in the live run, but not in replay. The team changed the presentation to describe an unintended error and deferred the repair; it did not reclassify the unsuccessful cases as expected skips. Source: \repo{docs/prompt_logs/2026-11-28-presentation-and-budget-bug.md}{presentation and budget session, 28 November}.
+
+\paragraph{Use of drafting assistance.}
+A coding assistant drafted parts of this paper, implemented the budget repair and its tests, and ran the December evaluations. The team set the scope of each change, checked every number in the tables against the run files named in the captions and references, and edited the text. Meeting records and the account of the demonstration come from the team, not from the assistant.
+% TEAM-REVIEW: confirm this paragraph is true once you have done the final read-through.
+
+
+% ===== 10_evaluation_log.tex =====
+\clearpage
+\section{Evaluation log}\label{app:raw}
+Run \code{20261202-144803}, 2 December 2026, on the submitted revision (branch \code{exam-submission}, tag \code{exam}). This is the complete console output of the default evaluation command with all three labelled cases and the four malformed agendas. Standard output and standard error were captured to separate files. The only edit is that the absolute path of the local checkout is shortened to \code{<repo>}. The run is a replay: every model answer was recorded with the local models earlier the same day (runs \code{20261202-142825} for the county meeting and \code{20261202-143228} for the textbook agenda), and the replay made no new inference call. It reproduced every recorded figure.
+
+\paragraph{Reproducing the evaluation.} From the repository root, at tag \code{exam}:
+\begin{Verbatim}[fontsize=\footnotesize]
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python eval/harness.py
+.venv/bin/python -m pytest -q -rs
+\end{Verbatim}
+On Windows, \code{.\textbackslash make.ps1 setup}, \code{eval} and \code{test} do the same. The county case needs the public meeting PDF, whose download link and SHA-256 are in the README. The textbook case needs a copyrighted PDF that the repository does not distribute, so a fresh clone reports it as not run. A cache miss means different PDF bytes or a changed prompt, not a selection result.
+
+\paragraph{Standard output, verbatim.}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={}]
+== algorithms_synthetic [described]
+== algorithms_synthetic [titles_only]
+== edge_documents [described]
+== edge_documents [titles_only]
+== fylkesutvalget_2026-09-29 [described]
+== fylkesutvalget_2026-09-29 [titles_only]
+
+Report: <repo>\eval\runs\20261202-144803\report.md
+| case | style | recall (micro) | recall (macro) | precision (micro) | F1 | candidate recall (S7 ceiling) | xref recall | skips | rejects | V1–V5 removed | LLM calls | tokens | s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| algorithms_synthetic | described | 0.49 | 0.52 | 0.19 | 0.27 | 0.53 | 0.20 | 3/3 | 2/2 | 0/111 | 276 | 342992 | 1.2 |
+| algorithms_synthetic | titles_only | 0.40 | 0.43 | 0.17 | 0.24 | 0.45 | 0.60 | 3/3 | 2/2 | 0/103 | 261 | 311912 | 1.2 |
+| edge_documents | described | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1.00 | 1/1 | 3/3 | 0/5 | 7 | 8782 | 0.1 |
+| edge_documents | titles_only | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1.00 | 1/1 | 3/3 | 0/5 | 7 | 8782 | 0.1 |
+| fylkesutvalget_2026-09-29 | described | 0.25 | 0.43 | 0.16 | 0.19 | 0.11 | 0.00 | 0/0 | 0/0 | 1/130 | 221 | 308495 | 3.2 |
+| fylkesutvalget_2026-09-29 | titles_only | 0.23 | 0.34 | 0.13 | 0.17 | 0.05 | 0.00 | 0/0 | 0/0 | 1/150 | 236 | 292722 | 3.8 |
+\end{Verbatim}
+\paragraph{Standard error, verbatim.}
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={}]
+S3 Søknader (syntetisk, med personopplysningar) rejected: 3 of 5 segments contain personal data (60.0% > 5%); document held for review
+S3 Søknader (syntetisk, med personopplysningar) rejected: 3 of 5 segments contain personal data (60.0% > 5%); document held for review
+S3 Søknader (syntetisk, med personopplysningar) rejected: 3 of 5 segments contain personal data (60.0% > 5%); document held for review
+S3 Søknader (syntetisk, med personopplysningar) rejected: 3 of 5 segments contain personal data (60.0% > 5%); document held for review
+\end{Verbatim}
+
+\paragraph{Unit tests.} The unit suite on the same checkout reports 136 passed, with the county PDF present.
+
+\clearpage
+\subsection*{Per-item results and rejected inputs}
+The following is the report file written by the same run. Its qualitative sections quote the missed and extra passages from the source documents. Those quotations are omitted here and from the repository, which keeps a numbers-only summary in \repo{docs/results.md}{\code{docs/results.md}}. Everything else is unedited.
+
+\begin{Verbatim}[fontsize=\footnotesize,breaklines=true,breakanywhere=true,breaksymbolleft={}]
+# Evaluation report 20261202-144803
+
+LLM mode: `replay` · models: S6=llama3.2:3b, S8=qwen2.5:7b, judge=llama3.2:3b
+
+## Quantitative
+
+| case | style | recall (micro) | recall (macro) | precision (micro) | F1 | candidate recall (S7 ceiling) | xref recall | skips | rejects | V1–V5 removed | LLM calls | tokens | s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| algorithms_synthetic | described | 0.49 | 0.52 | 0.19 | 0.27 | 0.53 | 0.20 | 3/3 | 2/2 | 0/111 | 276 | 342992 | 1.2 |
+| algorithms_synthetic | titles_only | 0.40 | 0.43 | 0.17 | 0.24 | 0.45 | 0.60 | 3/3 | 2/2 | 0/103 | 261 | 311912 | 1.2 |
+| edge_documents | described | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1.00 | 1/1 | 3/3 | 0/5 | 7 | 8782 | 0.1 |
+| edge_documents | titles_only | 1.00 | 1.00 | 0.80 | 0.89 | 1.00 | 1.00 | 1/1 | 3/3 | 0/5 | 7 | 8782 | 0.1 |
+| fylkesutvalget_2026-09-29 | described | 0.25 | 0.43 | 0.16 | 0.19 | 0.11 | 0.00 | 0/0 | 0/0 | 1/130 | 221 | 308495 | 3.2 |
+| fylkesutvalget_2026-09-29 | titles_only | 0.23 | 0.34 | 0.13 | 0.17 | 0.05 | 0.00 | 0/0 | 0/0 | 1/150 | 236 | 292722 | 3.8 |
+
+## algorithms_synthetic — described
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 1/26 | skipped | skipped | 0 | – | 0 | – | – |
+| PS 2/26 | passages | awaiting_review | 6 | 4 | 17 | 0.67 | 0.24 |
+| PS 3/26 | passages | awaiting_review | 7 | 4 | 19 | 0.57 | 0.16 |
+| PS 4/26 | passages | awaiting_review | 8 | 4 | 23 | 0.50 | 0.17 |
+| PS 5/26 | passages | awaiting_review | 8 | 6 | 12 | 0.75 | 0.50 |
+| PS 6/26 | passages | awaiting_review | 11 | 2 | 16 | 0.18 | 0.12 |
+| PS 7/26 | passages | awaiting_review | 7 | 3 | 24 | 0.43 | 0.08 |
+| PS 8/26 | skipped | skipped | 0 | – | 0 | – | – |
+| OS 9/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 10/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 11/26 | skipped | skipped | 0 | – | 0 | – | – |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## algorithms_synthetic — titles_only
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 1/26 | skipped | skipped | 0 | – | 0 | – | – |
+| PS 2/26 | passages | awaiting_review | 6 | 3 | 18 | 0.50 | 0.17 |
+| PS 3/26 | passages | awaiting_review | 7 | 2 | 18 | 0.29 | 0.11 |
+| PS 4/26 | passages | awaiting_review | 8 | 4 | 27 | 0.50 | 0.15 |
+| PS 5/26 | passages | awaiting_review | 8 | 3 | 8 | 0.38 | 0.38 |
+| PS 6/26 | passages | awaiting_review | 11 | 2 | 11 | 0.18 | 0.18 |
+| PS 7/26 | passages | awaiting_review | 7 | 5 | 21 | 0.71 | 0.19 |
+| PS 8/26 | skipped | skipped | 0 | – | 0 | – | – |
+| OS 9/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 10/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 11/26 | skipped | skipped | 0 | – | 0 | – | – |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## edge_documents — described
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 1/26 | passages | awaiting_review | 4 | 4 | 5 | 1.00 | 0.80 |
+| PS 2/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 3/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 4/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 5/26 | skipped | skipped | 0 | – | 0 | – | – |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## edge_documents — titles_only
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 1/26 | passages | awaiting_review | 4 | 4 | 5 | 1.00 | 0.80 |
+| PS 2/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 3/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 4/26 | nothing_found | nothing_found | 0 | – | 0 | – | – |
+| PS 5/26 | skipped | skipped | 0 | – | 0 | – | – |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## fylkesutvalget_2026-09-29 — described
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 93/26 | passages | draft_incomplete | 40 | 0 | 0 | 0.00 | – |
+| PS 94/26 | passages | awaiting_review | 9 | 1 | 40 | 0.11 | 0.03 |
+| PS 95/26 | passages | awaiting_review | 7 | 3 | 20 | 0.43 | 0.20 |
+| PS 96/26 | passages | awaiting_review | 9 | 4 | 32 | 0.44 | 0.12 |
+| PS 97/26 | passages | awaiting_review | 13 | 8 | 26 | 0.62 | 0.31 |
+| PS 98/26 | passages | awaiting_review | 5 | 5 | 11 | 1.00 | 0.27 |
+
+### Recall by subtopic
+
+| subtopic | found / gold |
+|---|---|
+| Arealbruk | 0/15 |
+| Følgeinngrep | 0/4 |
+| Landskap og friluftsliv | 0/6 |
+| Naturmangfold | 0/12 |
+| Radioaktivt avfall | 0/7 |
+| Sammenligning med andre energikilder | 0/6 |
+| Strålevern, utslipp og ulykker | 0/10 |
+| Vannmiljø og kjølevann | 0/8 |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## fylkesutvalget_2026-09-29 — titles_only
+
+| item | expected | status | gold | found | selected | recall | precision |
+|---|---|---|---|---|---|---|---|
+| PS 93/26 | passages | awaiting_review | 40 | 1 | 15 | 0.03 | 0.07 |
+| PS 94/26 | passages | awaiting_review | 9 | 1 | 31 | 0.11 | 0.03 |
+| PS 95/26 | passages | awaiting_review | 7 | 3 | 39 | 0.43 | 0.10 |
+| PS 96/26 | passages | awaiting_review | 9 | 4 | 27 | 0.44 | 0.15 |
+| PS 97/26 | passages | awaiting_review | 13 | 8 | 25 | 0.62 | 0.32 |
+| PS 98/26 | passages | awaiting_review | 5 | 2 | 12 | 0.40 | 0.17 |
+
+### Recall by subtopic
+
+| subtopic | found / gold |
+|---|---|
+| Arealbruk | 0/15 |
+| Følgeinngrep | 0/4 |
+| Landskap og friluftsliv | 0/6 |
+| Naturmangfold | 0/12 |
+| Radioaktivt avfall | 0/7 |
+| Sammenligning med andre energikilder | 0/6 |
+| Strålevern, utslipp og ulykker | 0/10 |
+| Vannmiljø og kjølevann | 1/8 |
+
+### Qualitative: misses and false positives
+
+[quoted passages omitted, see the note above]
+
+## Rejected input (S0)
+
+- missing_closed.yaml: rejected ✓   items.0.closed: Field required
+- name_field.yaml: rejected ✓   items.0.saksbehandler: Extra inputs are not permitted
+- not_yaml.yaml: rejected ✓            ^
+- wrong_types.yaml: rejected ✓   items.0.attachments: Input should be a valid list
+
+Raw pipeline logs: `raw/` in this directory (run_log.jsonl per run).
+\end{Verbatim}
+
+
+% ===== 11_meeting_reports.tex =====
+\clearpage
+\section{Meeting reports}\label{app:meetings}
+\subsection*{Record 1. Project choice, 21--22 October 2026}
+\textbf{Participants and evidence.} Both team members took part in a written Discord discussion on 21 October. The visible messages run from 22:42 to 23:08 as displayed; this is not a measured meeting duration. A group member later confirmed the decision date. The Compulsory 2 report preserves the account \citep{comp2}.
+
+\textbf{Alternatives.} Member A proposed deduplicating public cultural-event listings and drafting a newsletter from changes in local football and handball fixtures. Member B initially preferred the sports idea because of experience playing handball in Hamar. At 22:53, Member A added a third option: finding passages relevant to each council agenda item, quoting them verbatim and linking the reader back to the page. Member B wanted to think it over and said the third idea also seemed interesting. The messages on the 21st therefore record discussion, not a final vote.
+
+\textbf{Decision and follow-up.} On 22 October the group chose option 3, the Agenda Brief Builder. The chosen design centred on traceable excerpts and organiser review. The record does not establish an implementation task split or a separate second meeting on the 22nd.
+
+% TEAM-REVIEW: Records 2-8 go here, from the team's own notes (date, participants by role,
+% issue, evidence that changed the decision, follow-up). The brief requires at least eight.
+
+\end{document}
+
+
+

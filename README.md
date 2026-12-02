@@ -8,6 +8,18 @@ in a local web UI. A brief is a **supplement to the full documents, never a repl
 Design rule: **the LLM selects segment IDs; code copies and checks the text** (V1–V7, §3.2 of
 `project_plan.md`).
 
+## Exam submission
+
+The white paper describes the commit tagged **`exam`** on branch `exam-submission`.
+
+- White paper source: `report/whitepaper.tex` (single file, NeurIPS preprint style embedded).
+- Evaluation run in the paper's Appendix B: `20261202-144803`; numbers-only summary in
+  `docs/results.md` (`eval/runs/` itself is not committed, because its reports quote the
+  source documents).
+- Stress tests, failures and repairs: `docs/stress_tests.md`. Coding-agent sessions:
+  `docs/prompt_logs/`.
+- Reproduce the normal run and the evaluation run with the steps below.
+
 ## Reproduce from a fresh clone
 
 Requirements: Python 3.11+ (a plain `python -m venv`; if `python` is not on PATH, use the
