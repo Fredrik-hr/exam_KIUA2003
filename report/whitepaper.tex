@@ -587,8 +587,7 @@ The default models run under local Ollama. Other adapters read keys from the env
 \paragraph{Cost control.}
 The client estimates the prompt size and reserves room for a reply when checking limits: 60,000 tokens per item, 1.5 million per run and a configured US\$2 run cap. The two kinds of limit have different scopes. An exhausted item limit ends that item as \code{draft\_incomplete}, while an exhausted run limit also stops every item that has not yet started. Before the repair in Section~\ref{sec:variance} both set the run-wide stop. Cost accounting excludes cached replies. Local Ollama is configured at zero monetary cost, though inference still takes time. Checks on estimated input and recorded past cost are not proof of a strict cap on a future paid invoice.
 
-\paragraph{Kill switch and abandonment.} The verification stop fires when \emph{more than} 20\% of checked extracts fail, after at least five have been checked. Exactly 20\% does not trigger it. Other stop conditions include three consecutive failed model calls, selection of a segment flagged for injection, or the manual \code{STOP} file or \code{BRIEFER\_DISABLED=1}. The workflow checks these conditions at defined checkpoints, so an already running model call need not stop immediately. The threshold fired on two of the original Hamar samples. Above the per-run stop sits the project's abandonment criterion: if live recall on case items stays below .50 after two repair iterations, autonomous selection is abandoned and the organiser receives search results for manual selection instead. Recall is currently below .50 in both styles. Two controlled repair iterations measured on live recall are not yet established, so the criterion has not formally fired (Section~\ref{sec:next}).
-% TEAM-REVIEW: decide whether the budget repair counts as the first repair iteration.
+\paragraph{Kill switch and abandonment.} The verification stop fires when \emph{more than} 20\% of checked extracts fail, after at least five have been checked. Exactly 20\% does not trigger it. Other stop conditions include three consecutive failed model calls, selection of a segment flagged for injection, or the manual \code{STOP} file or \code{BRIEFER\_DISABLED=1}. The workflow checks these conditions at defined checkpoints, so an already running model call need not stop immediately. The threshold fired on two of the original Hamar samples. Above the per-run stop sits the project's abandonment criterion: if live recall on case items stays below .50 after two repair iterations, autonomous selection is abandoned and the organiser receives search results for manual selection instead. We count the budget repair (Section~\ref{sec:variance}) as the first repair iteration. It showed that the pipeline collapsed when one item's budget broke, and the repair lets the remaining items start even though an earlier item reached its token limit. With answers recorded from the local models after the repair, recall is .25 with descriptions and .23 with titles alone, still below .50. One more iteration below that line triggers the criterion (Section~\ref{sec:next}).
 
 \paragraph{Who can release a brief.}
 The organiser inspects extracts beside their pages. The normal meeting export requires all processed cases to be approved or rejected and an explicit personal-data confirmation. Rejected cases have no brief in the PDF, and closed cases show only their number and closed status. All six unreviewed Hamar exports were blocked. A separate earlier test found that a later review action could override the original halt for export. No fix appears in the reviewed revision. The release decision should check the immutable pipeline status as well as the editor's decision. Until both are enforced, the handoff is suitable for a supervised test, not unattended distribution \citep{hamarold,hamarlive}.
@@ -783,8 +782,7 @@ The team asked for an uploaded meeting notice to be “translated” into YAML. 
 The agent described the low recall as “The safety works.” The team rejected that reading and asked why the replay differed from the live run. The timestamps showed that one worker started PS 95/26 before the other worker set the shared flag in the live run, but not in replay. The team changed the presentation to describe an unintended error and deferred the repair; it did not reclassify the unsuccessful cases as expected skips. Source: \repo{docs/prompt_logs/2026-11-28-presentation-and-budget-bug.md}{presentation and budget session, 28 November}.
 
 \paragraph{Use of drafting assistance.}
-A coding assistant drafted parts of this paper, implemented the budget repair and its tests, and ran the December evaluations. The team set the scope of each change, checked every number in the tables against the run files named in the captions and references, and edited the text. Meeting records and the account of the demonstration come from the team, not from the assistant.
-% TEAM-REVIEW: confirm this paragraph is true once you have done the final read-through.
+A coding assistant drafted parts of this paper and implemented the budget repair and its tests. The team set the scope of each change, ran the December recording evaluations with the local models, checked the evaluation results and edited the text. Meeting records and the account of the demonstration come from the team, not from the assistant.
 
 
 % ===== 10_evaluation_log.tex =====
@@ -988,15 +986,45 @@ Raw pipeline logs: `raw/` in this directory (run_log.jsonl per run).
 % ===== 11_meeting_reports.tex =====
 \clearpage
 \section{Meeting reports}\label{app:meetings}
-\subsection*{Record 1. Project choice, 21--22 October 2026}
-\textbf{Participants and evidence.} Both team members took part in a written Discord discussion on 21 October. The visible messages run from 22:42 to 23:08 as displayed; this is not a measured meeting duration. A group member later confirmed the decision date. The Compulsory 2 report preserves the account \citep{comp2}.
+The team met nine times. Each record gives the date, the topic and, where the repository holds it, evidence of what followed. Participants are given by role only.
+
+\subsection*{Record 1. 8 October 2026: drafting candidate problems}
+\textbf{Topic.} First drafting and discussion of possible problems for the project.
+\textbf{Follow-up.} Continue the discussion the next week.
+
+\subsection*{Record 2. 15 October 2026: discussing the candidate problems}
+\textbf{Topic.} Further drafting and discussion of the candidate problems.
+\textbf{Follow-up.} The choice followed on 22 October (Record 3). The repository was created on 20 October.
+
+\subsection*{Record 3. 21--22 October 2026: choosing the problem}
+\textbf{Participants and evidence.} Both team members took part in a written Discord discussion on 21 October. The visible messages run from 22:42 to 23:08 as displayed, which is not a measured meeting duration. A group member later confirmed the decision date. The Compulsory 2 report preserves the account \citep{comp2}.
 
 \textbf{Alternatives.} Member A proposed deduplicating public cultural-event listings and drafting a newsletter from changes in local football and handball fixtures. Member B initially preferred the sports idea because of experience playing handball in Hamar. At 22:53, Member A added a third option: finding passages relevant to each council agenda item, quoting them verbatim and linking the reader back to the page. Member B wanted to think it over and said the third idea also seemed interesting. The messages on the 21st therefore record discussion, not a final vote.
 
-\textbf{Decision and follow-up.} On 22 October the group chose option 3, the Agenda Brief Builder. The chosen design centred on traceable excerpts and organiser review. The record does not establish an implementation task split or a separate second meeting on the 22nd.
+\textbf{Decision and follow-up.} At the meeting on 22 October the group landed on option 3, the Agenda Brief Builder. The chosen design centred on traceable excerpts and organiser review. The first implementation was committed on 25 October and the real county meeting was added as a test case on 26 October.
 
-% TEAM-REVIEW: Records 2-8 go here, from the team's own notes (date, participants by role,
-% issue, evidence that changed the decision, follow-up). The brief requires at least eight.
+\subsection*{Record 4. 29 October 2026: the review interface}
+\textbf{Topic.} How the organiser should review and approve briefs in a user interface. The walking skeleton's results tables for the Compulsory 2 report had been committed on 28 and 29 October.
+\textbf{Follow-up.} Continue the interface discussion.
+
+\subsection*{Record 5. 5 November 2026: the review interface}
+\textbf{Topic.} Continued discussion of the review interface.
+
+\subsection*{Record 6. 12 November 2026: the review interface}
+\textbf{Topic.} Continued discussion of the review interface.
+\textbf{Follow-up.} The reworked interface was committed on 23 and 24 November: the flow from agenda to interpretation to brief, Bokmål, Nynorsk and English text, upload of PDF and Word notices, an orientation view and the meeting PDF export.
+
+\subsection*{Record 7. 19 November 2026: Compulsory 2 feedback}
+\textbf{Topic.} The feedback on the Compulsory 2 report and how to implement it. Its main point for improvement was that the reviewer sees only what was selected, so a passage that was never retrieved stays invisible.
+\textbf{Follow-up.} The reviewer pool and the reachability measure (Sections~\ref{sec:criteria} and~\ref{sec:review}) were committed on 25 November, with a prompt log of the feedback session dated 24 November.
+
+\subsection*{Record 8. 30 November 2026: Compulsory 2 feedback}
+\textbf{Topic.} Continued discussion of the Compulsory 2 feedback and its implementation. The presentation material had been committed on 29 November, including the per-item budget fault found while preparing it \citep{budgetlog}.
+
+\subsection*{Record 9. 2 December 2026: the white paper before submission}
+\textbf{Topic.} Review of the white paper before submission.
+\textbf{Decisions.} Repair the budget fault and rerun the evaluation with all three labelled cases before submitting. Count the budget repair as the first repair iteration under the abandonment criterion (Section~\ref{sec:safe}). Respond to the Compulsory 2 feedback in the paper, since no feedback was received on the video presentation. Submit from branch \code{exam-submission} with the tag \code{exam}.
+% TEAM-REVIEW: add participants (by role) and any discussion details you want recorded for each meeting.
 
 \end{document}
 
