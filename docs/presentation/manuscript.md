@@ -3,29 +3,29 @@
 Spoken script based on `speaker_notes.md` and `deck.html`. Numbers come from the replay eval of
 28.11.2026 (`eval/runs/20261128-235456/`, gitignored) and `docs/results.md`.
 
-**Speakers:** Fredrik — slides 1–4 and 7–8. Noah — slides 5–6 and 9–11.
+**Speakers:** Member A — slides 1–4 and 7–8. Member B — slides 5–6 and 9–11.
 Stage cues are in *[italics]*. Times are estimates at about 140 words per minute.
 
 | Slide | Speaker | Time |
 |---|---|---|
-| 1 · Title and problem | Fredrik | 1:45 |
-| 2 · Definition of success | Fredrik | 2:00 |
-| 3 · Pipeline | Fredrik | 2:00 |
-| 4 · A real call | Fredrik | 2:30 |
-| 5 · Web UI 1 | Noah | 1:45 |
-| 6 · Web UI 2 | Noah | 2:00 |
-| 7 · Safety harness in layers | Fredrik | 2:00 |
-| 8 · Layer 0 and the rules | Fredrik | 2:00 |
-| 9 · Evaluation and stress tests | Noah | 2:00 |
-| 10 · Unintended bug | Noah | 2:30 |
-| 11 · Where we stand | Noah | 1:45 |
+| 1 · Title and problem | Member A | 1:45 |
+| 2 · Definition of success | Member A | 2:00 |
+| 3 · Pipeline | Member A | 2:00 |
+| 4 · A real call | Member A | 2:30 |
+| 5 · Web UI 1 | Member B | 1:45 |
+| 6 · Web UI 2 | Member B | 2:00 |
+| 7 · Safety harness in layers | Member A | 2:00 |
+| 8 · Layer 0 and the rules | Member A | 2:00 |
+| 9 · Evaluation and stress tests | Member B | 2:00 |
+| 10 · Unintended bug | Member B | 2:30 |
+| 11 · Where we stand | Member B | 1:45 |
 | **Total** | | **about 22:15** |
 
 ---
 
-## 1 · Title and problem — Fredrik — ~1:45
+## 1 · Title and problem — Member A — ~1:45
 
-Hi everyone. I'm Fredrik, and this is Noah. We're Group 9, and our project is the Agenda Brief
+Hi everyone. I'm Member A, and this is Member B. We're Group 9, and our project is the Agenda Brief
 Builder: source-grounded briefs for county council meetings here in Innlandet.
 
 *[click to the problem panel]*
@@ -55,7 +55,7 @@ So what does "success" mean for a system like this?
 
 ---
 
-## 2 · Definition of success — Fredrik — ~2:00
+## 2 · Definition of success — Member A — ~2:00
 
 *[point to the extract card]*
 
@@ -89,7 +89,7 @@ So how do we get from an agenda to a brief?
 
 ---
 
-## 3 · Pipeline — Fredrik — ~2:00
+## 3 · Pipeline — Member A — ~2:00
 
 *[gesture along the row of stages]*
 
@@ -125,7 +125,7 @@ That's the design. Now let me show you what a call actually looks like.
 
 ---
 
-## 4 · A real call — Fredrik — ~2:30
+## 4 · A real call — Member A — ~2:30
 
 This is a real call for PS 93/26, from the titles-only agenda.
 
@@ -161,13 +161,13 @@ Everything runs on local Ollama, so nothing leaves the machine. Every answer is 
 of the model, the messages and the schema. That's why our replay runs are deterministic. The full
 request and response are in the repo, in `real_call_S6.json` and `real_call_S8.json`.
 
-Noah will now show you how the organiser actually works with this.
+Member B will now show you how the organiser actually works with this.
 
 ---
 
-## 5 · Web UI 1 — Noah — ~1:45
+## 5 · Web UI 1 — Member B — ~1:45
 
-Thanks, Fredrik.
+Thanks, Member A.
 
 *[point to the import screenshot]*
 
@@ -195,7 +195,7 @@ Then the organiser goes into each item.
 
 ---
 
-## 6 · Web UI 2 — Noah — ~2:00
+## 6 · Web UI 2 — Member B — ~2:00
 
 *[point to the item review screenshot]*
 
@@ -225,13 +225,13 @@ review state and the audit log. The interface is in bokmål, nynorsk and English
 always stay in the source language. Uploads are validated before they're saved, and there's an
 optional passphrase, but no user accounts.
 
-Fredrik will now take you through how we keep all of this safe.
+Member A will now take you through how we keep all of this safe.
 
 ---
 
-## 7 · Safety harness in layers — Fredrik — ~2:00
+## 7 · Safety harness in layers — Member A — ~2:00
 
-Thanks, Noah.
+Thanks, Member B.
 
 *[gesture from top to bottom]*
 
@@ -267,7 +267,7 @@ Now, layer zero.
 
 ---
 
-## 8 · Layer 0 and the rules — Fredrik — ~2:00
+## 8 · Layer 0 and the rules — Member A — ~2:00
 
 *[point to the left panel]*
 
@@ -290,18 +290,18 @@ prompt logs keep the corrections we made.
 *[point to the table]*
 
 The table maps each course rule to how we meet it. Sources, local fit, permission scoping, the
-human gate and the kill switch are met or tested. Cost control actually fired on the 28th, and Noah
+human gate and the kill switch are met or tested. Cost control actually fired on the 28th, and Member B
 will show you that.
 
 And we want to point out the honest gaps. Names inside running text are not detected, which is why
 the export has that manual check. And the gitleaks hook for secrets is configured, but not
 installed on this PC.
 
-Noah will now show you the results.
+Member B will now show you the results.
 
 ---
 
-## 9 · Evaluation and stress tests — Noah — ~2:00
+## 9 · Evaluation and stress tests — Member B — ~2:00
 
 *[point to the results table]*
 
@@ -339,7 +339,7 @@ Now, the bug.
 
 ---
 
-## 10 · Unintended bug — Noah — ~2:30
+## 10 · Unintended bug — Member B — ~2:30
 
 One item's budget stopped the whole meeting, and replay could not see it. The cause comes in three
 steps.
@@ -386,7 +386,7 @@ So where does that leave us?
 
 ---
 
-## 11 · Where we stand — Noah — ~1:45
+## 11 · Where we stand — Member B — ~1:45
 
 The harness is safe and reproducible. But recall is far below target, and retrieval is the
 bottleneck. Right now we search the whole 1,319-page bundle, so items pick up each other's text.

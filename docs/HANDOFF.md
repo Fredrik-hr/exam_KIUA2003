@@ -95,7 +95,7 @@ has not been merged. **132 unit tests pass, `ruff` clean** (25.11.2026). Nothing
 
 ## Decisions and preferences
 - The user's working rules: 5–10 clarifying questions with defaults, then a plan with files
-  and diffs, then wait for "go". Start every reply with "Fredrik". "skip questions" and "just
+  and diffs, then wait for "go". Address the user by name. "skip questions" and "just
   do it" are shortcuts.
 - Tutor fix: code only, no model text, nothing written to `labels/`. Reviewer additions must
   pass V1–V5; searches are not logged; added extracts are labelled everywhere. Retrieval

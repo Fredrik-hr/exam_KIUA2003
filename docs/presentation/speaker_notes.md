@@ -4,7 +4,7 @@ Deck: `deck.html` (source), `presentation.pdf` (print). Numbers come from the re
 28.11.2026 (`eval/runs/20261128-235456/`, gitignored) and `docs/results.md`.
 
 ## 1 · Title and problem
-- Introduce Fredrik and Noah, Group 9.
+- Introduce Member A and Member B, Group 9.
 - Concrete case: Fylkesutvalget 29.09.2026. There are six open items, but the papers arrive as one 1,319-page PDF bundle.
 - An agenda item is often just a title. The figure being decided, or the passage a recommendation refers to, is somewhere in that bundle.
 - Two users: the secretariat that prepares the meeting, and the representatives who read the result.
