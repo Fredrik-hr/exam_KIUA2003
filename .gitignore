@@ -25,3 +25,6 @@ STOP
 
 # Tutor comments (local only)
 comments.txt
+
+# White paper and course documents: submitted on Wiseflow, kept local
+report/

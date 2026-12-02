@@ -12,7 +12,7 @@ Design rule: **the LLM selects segment IDs; code copies and checks the text** (V
 
 The white paper describes the commit tagged **`exam`** on branch `exam-submission`.
 
-- White paper source: `report/whitepaper.tex` (single file, NeurIPS preprint style embedded).
+- White paper: submitted on Wiseflow; not included in the repository.
 - Evaluation run in the paper's Appendix B: `20261202-144803`; numbers-only summary in
   `docs/results.md` (`eval/runs/` itself is not committed, because its reports quote the
   source documents).
